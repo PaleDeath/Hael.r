@@ -338,7 +338,7 @@ const MemoryMatrixGame: React.FC = () => {
     const root = gridWrapRef.current;
     if (!root) return;
     root.querySelectorAll<HTMLElement>('[data-wrong-pulse="1"]').forEach((cell) => {
-      gsap.fromTo(cell, { x: 0 }, { x: [-4, 4, -2, 2, 0], duration: 0.35, ease: 'power2.out' });
+      gsap.to(cell, { keyframes: { x: [0, -4, 4, -2, 2, 0] }, duration: 0.35, ease: 'power2.out' });
     });
   }, [wrongFlash, reduceMotion, userPattern]);
 

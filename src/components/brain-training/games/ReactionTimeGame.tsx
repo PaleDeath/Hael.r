@@ -115,7 +115,7 @@ const ReactionTimeGame: React.FC = () => {
     }
     gsap.killTweensOf(el);
     if (wrongPulse) {
-      gsap.fromTo(el, { x: 0 }, { x: [0, -5, 5, -3, 3, 0], duration: 0.4, ease: 'power2.out' });
+      gsap.to(el, { keyframes: { x: [0, -5, 5, -3, 3, 0] }, duration: 0.4, ease: 'power2.out' });
       return;
     }
     if (subPhase === 'wait') {
