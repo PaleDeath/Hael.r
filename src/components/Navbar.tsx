@@ -7,7 +7,7 @@ import { useSoundManager } from './sound/SoundManager';
 
 declare global {
   interface Window {
-    lenis?: { stop: () => void; start: () => void };
+    lenis?: { stop: () => void; start: () => void; scrollTo: (top: number, options: { duration: number }) => void };
   }
 }
 
@@ -225,10 +225,12 @@ const Navbar: React.FC<NavbarProps> = ({ className = '' }) => {
   useEffect(() => {
     if (!isMenuOpen) return;
 
+    // Read before pinning: once <body> is fixed, the scroll position reports 0.
+    const scrolled = window.scrollY;
     window.lenis?.stop();
     document.body.style.overflow = 'hidden';
     document.body.style.position = 'fixed';
-    document.body.style.top = `-${window.scrollY}px`;
+    document.body.style.top = `-${scrolled}px`;
     document.body.style.width = '100%';
 
     return () => {

@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>hael.r</title>
+    <script>
+      // The home page opens at night: paint that before anything loads. Same rule as src/utils/motion.ts.
+      try {
+        const chosen = localStorage.getItem('haelr_motion');
+        const calm = chosen ? chosen === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (location.pathname === '/' && !calm) document.documentElement.style.background = '#12100e';
+      } catch {
+        // Storage blocked: it starts on white, as before.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

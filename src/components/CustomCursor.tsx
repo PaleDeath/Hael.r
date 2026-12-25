@@ -163,7 +163,7 @@ const CustomCursor: React.FC = () => {
   return (
     <div
       ref={outerRef}
-      className="fixed left-0 top-0 z-[9999] pointer-events-none"
+      className="hael-cursor fixed left-0 top-0 z-[9999] pointer-events-none"
       style={{ willChange: 'transform' }}
       aria-hidden
     >

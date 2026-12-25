@@ -84,6 +84,8 @@ const MoodTracker: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser, isAuthenticated, loading: authLoading } = useAuth();
+  /** Set when someone arrives from the mood dial on the home page. */
+  const pickedMood = (location.state as { mood?: number } | null)?.mood;
   const [, setMoodStats] = useState<any>(null);
   const [moodState, setMoodState] = useState<MoodState>({
     entries: [],
@@ -92,7 +94,7 @@ const MoodTracker: React.FC = () => {
   });
 
   const [newEntry, setNewEntry] = useState<Omit<MoodEntry, 'id' | 'date'>>({
-    mood: 5,
+    mood: pickedMood ?? 5,
     energy: 5,
     sleep: 7,
     activities: [],
@@ -295,6 +297,10 @@ const MoodTracker: React.FC = () => {
       cancelled = true;
     };
   }, [authLoading, isAuthenticated, currentUser?.uid, location.pathname]);
+
+  useEffect(() => {
+    if (pickedMood && !authLoading && !isAuthenticated && !formSubmitted) setShowForm(true);
+  }, [pickedMood, authLoading, isAuthenticated, formSubmitted]);
 
   useEffect(() => {
     if (!showForm) return;
