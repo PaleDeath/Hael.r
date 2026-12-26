@@ -1,0 +1,412 @@
+/* Pages after the home page. They wear the home page's classes (home.css); this file adds what those lack. */
+.pf {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100lvh;
+  pointer-events: none;
+  background: #f5f5f0;
+  transition: background-color 1.1s;
+}
+[data-tone='dark'] .pf {
+  background: #12100e;
+}
+.pf canvas {
+  display: block;
+}
+
+.pg {
+  --side: clamp(20px, 6vw, 110px);
+  --wrong: #9c3b34;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  transition: color 0.8s;
+}
+.pg button {
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+.pg-home {
+  position: absolute;
+  top: 1.35rem;
+  left: var(--side);
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  min-height: 44px;
+  padding-top: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+.pg-home i {
+  width: 0.2em;
+  height: 0.2em;
+  margin: 0 0.09em 0 0.07em;
+  border-radius: 50%;
+  background: var(--copper);
+  transition: scale 0.35s;
+}
+.pg-home:hover i {
+  scale: 1.7;
+}
+
+.pg .pg-main {
+  flex: 1;
+  width: 100%;
+  padding: clamp(8rem, 21vh, 13rem) var(--side) clamp(4rem, 10vh, 7rem);
+}
+.pg[data-width='half'] .pg-main > * {
+  max-width: min(46rem, 50vw);
+}
+.pg-foot {
+  position: relative;
+  z-index: 1;
+  padding: 1.2rem var(--side) 1.8rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--soft);
+}
+.pg-foot p {
+  max-width: 74ch;
+}
+.pg-foot a {
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Each block settles in just after the one above it. */
+.pg:not([data-calm]) .pg-main > * {
+  animation: pg-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.pg:not([data-calm]) .pg-main > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.pg:not([data-calm]) .pg-main > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.pg:not([data-calm]) .pg-main > :nth-child(n + 4) {
+  animation-delay: 0.24s;
+}
+@keyframes pg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.pg[data-calm] * {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ── Words ───────────────────────────────────────────────── */
+.pg-title {
+  font-size: clamp(2.8rem, 6vw, 6rem);
+  font-weight: 200;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.pg-title-small {
+  font-size: clamp(2.2rem, 4vw, 4rem);
+  font-weight: 225;
+  line-height: 1.04;
+  letter-spacing: -0.042em;
+}
+.pg-title:focus,
+.pg-title-small:focus {
+  outline: none;
+}
+.pg .hp-body {
+  max-width: 46ch;
+  margin-top: 1.6rem;
+}
+.pg-h2 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.pg-note {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.pg-section {
+  margin-top: clamp(3.5rem, 9vh, 6.5rem);
+}
+.pg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.8rem;
+  align-items: center;
+  margin-top: 2.2rem;
+}
+.pg .hp-button {
+  color: var(--paper);
+}
+.pg .hp-button:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.pg-error {
+  margin-top: 1rem;
+  color: var(--wrong);
+}
+[data-tone='dark'] .pg-error {
+  color: #f2a29b;
+}
+
+/* ── Rows ────────────────────────────────────────────────── */
+.pg-rows > li {
+  border-top: 1px solid var(--line);
+}
+.pg-rows > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.pg-row {
+  display: flex;
+  gap: 0.4rem 1.6rem;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 60px;
+  padding: 0.95rem 0;
+  transition: padding-left 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.25s;
+}
+:is(a, button).pg-row:hover,
+:is(a, button).pg-row:focus-visible {
+  padding-left: 0.9rem;
+  color: var(--copper);
+}
+.pg-row-name {
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  font-weight: 280;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.pg-row-side {
+  flex: none;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Full stops that count ───────────────────────────────── */
+.pg-dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.pg-dots i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.pg-dots i[data-on] {
+  border-color: var(--copper);
+  background: var(--copper);
+  animation: pg-dot 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(0.35s + var(--i) * 28ms);
+}
+@keyframes pg-dot {
+  from {
+    scale: 0;
+  }
+}
+
+/* ── Choices and fields ──────────────────────────────────── */
+.pg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
+}
+.pg-tab {
+  position: relative;
+  min-height: 44px;
+  color: var(--soft);
+  transition: color 0.25s;
+}
+.pg-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--copper);
+  scale: 0;
+  transition: scale 0.3s;
+}
+.pg-tab:hover,
+.pg-tab[aria-pressed='true'],
+.pg-tab[aria-selected='true'] {
+  color: var(--ink);
+}
+.pg-tab[aria-pressed='true']::after,
+.pg-tab[aria-selected='true']::after {
+  scale: 1;
+}
+.pg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.pg-chip {
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+.pg-chip:hover {
+  border-color: var(--ink);
+}
+.pg .pg-chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.pg-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 450;
+}
+.pg-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.7rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  caret-color: var(--copper);
+  transition: border-color 0.25s;
+}
+textarea.pg-input {
+  display: block;
+  resize: vertical;
+}
+.pg-input::placeholder {
+  color: var(--soft);
+  opacity: 0.75;
+}
+.pg-input:hover {
+  border-color: var(--ink);
+}
+.pg .pg-input:focus {
+  border-color: var(--copper);
+  outline: none;
+  box-shadow: 0 1px 0 var(--copper);
+}
+.pg-range {
+  width: 100%;
+  height: 44px;
+  background: none;
+  appearance: none;
+  cursor: grab;
+}
+.pg-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--ink);
+}
+.pg-range::-moz-range-track {
+  height: 1px;
+  background: var(--ink);
+}
+.pg-range::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  border-radius: 50%;
+  background: var(--copper);
+  appearance: none;
+}
+.pg-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--copper);
+}
+.pg-textarea-foot {
+  display: flex;
+  justify-content: space-between;
+}
+.pg :is(textarea, select):focus-visible {
+  outline: none;
+}
+
+/* ── Phones ──────────────────────────────────────────────── */
+@media (max-width: 899px) {
+  .pg .pg-main {
+    padding-top: 7rem;
+  }
+  .pg[data-art='tall'] .pg-main {
+    padding-top: 47svh;
+  }
+  .pg[data-art='short'] .pg-main {
+    padding-top: 33svh;
+  }
+  .pg[data-width='half'] .pg-main > * {
+    max-width: none;
+  }
+}
+
+/* ── Paper ───────────────────────────────────────────────── */
+@media print {
+  .pf,
+  nav,
+  .pg-home,
+  .hael-cursor,
+  .no-print {
+    display: none !important;
+  }
+  .pg .pg-main,
+  .pg .pg-foot {
+    padding: 0 !important;
+  }
+  .pg .hp-button {
+    padding: 0;
+    background: none;
+    color: var(--ink) !important;
+  }
+  .pg[data-width='half'] .pg-main > * {
+    max-width: none;
+  }
+  .pg-dots i {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* ── Dialog ──────────────────────────────────────────────── */
+.pg-dialog {
+  width: min(30rem, calc(100vw - 40px));
+  margin: auto;
+  padding: clamp(1.6rem, 4vw, 2.4rem);
+  border: 0;
+  border-radius: 1.4rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.pg-dialog::backdrop {
+  background: rgba(18, 16, 14, 0.55);
+}
+.pg:not([data-calm]) .pg-dialog[open] {
+  animation: pg-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives",
+    "check": "node scripts/check.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -14,7 +15,6 @@
     "@react-three/fiber": "^8.18.0",
     "@studio-freight/lenis": "^1.0.42",
     "@types/howler": "^2.2.12",
-    "@types/uuid": "^10.0.0",
     "dompurify": "^3.3.2",
     "firebase": "^11.9.1",
     "framer-motion": "^12.38.0",
@@ -26,9 +26,7 @@
     "react-error-boundary": "^5.0.0",
     "react-helmet-async": "^2.0.5",
     "react-router-dom": "^6.30.2",
-    "recharts": "^2.15.2",
     "three": "^0.166.1",
-    "uuid": "^11.1.0",
     "zustand": "^5.0.12"
   },
   "devDependencies": {

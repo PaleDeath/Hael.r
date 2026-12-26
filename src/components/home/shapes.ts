@@ -36,15 +36,15 @@ export const KIND = { plain: 0, accent: 1, flow: 2, ghost: 3, sea: 4, sun: 5, ri
 /** Where the sun sits over the sea; the shader lays its reflection at the same place. */
 export const SUN_X = 1.35;
 
-type V3 = [number, number, number];
-type Put = (p: V3, shade?: number, kind?: number) => void;
-type Shape = (put: Put, i: number, u: number, r: () => number) => void;
+export type V3 = [number, number, number];
+export type Put = (p: V3, shade?: number, kind?: number) => void;
+export type Shape = (put: Put, i: number, u: number, r: () => number) => void;
 
 const TAU = Math.PI * 2;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const mix3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
-function random(seed: number) {
+export function random(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -53,7 +53,7 @@ function random(seed: number) {
   };
 }
 
-function onSphere(r: () => number): V3 {
+export function onSphere(r: () => number): V3 {
   const y = 1 - 2 * r();
   const a = r() * TAU;
   const s = Math.sqrt(1 - y * y);
@@ -61,9 +61,9 @@ function onSphere(r: () => number): V3 {
 }
 
 /** Light from upper left, matching the shader, for shapes whose shading is fixed. */
-const shadeOf = (n: V3) => 0.95 - 0.8 * Math.max(0, n[0] * -0.42 + n[1] * 0.68 + n[2] * 0.6);
+export const shadeOf = (n: V3) => 0.95 - 0.8 * Math.max(0, n[0] * -0.42 + n[1] * 0.68 + n[2] * 0.6);
 
-const ball = (c: V3, radius: number, r: () => number): [V3, number] => {
+export const ball = (c: V3, radius: number, r: () => number): [V3, number] => {
   const n = onSphere(r);
   return [[c[0] + n[0] * radius, c[1] + n[1] * radius, c[2] + n[2] * radius], shadeOf(n)];
 };
@@ -137,7 +137,7 @@ const isGhost = (i: number) => (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296
 const isFixed = (name: SceneName, i: number) =>
   name === 'brain' || name === 'carry' || ((name === 'hippocampus' || name === 'amygdala') && isGhost(i));
 
-function buildShapes(brain: Brain): Record<SceneName, Shape> {
+export function buildShapes(brain: Brain): Record<SceneName, Shape> {
   const tree = buildTree();
   const brainAt = (i: number): V3 => [brain.position[i * 3], brain.position[i * 3 + 1], brain.position[i * 3 + 2]];
   const seed: Shape = (put, _i, u, r) => {

@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { field } from './field';
-
-/** Word on the dial, and the 1-10 score the mood log opens with. */
-const WEATHER = [
-  { word: 'Stormy', score: 2 },
-  { word: 'Heavy', score: 3 },
-  { word: 'Grey', score: 5 },
-  { word: 'Clearing', score: 7 },
-  { word: 'Clear', score: 9 },
-];
+import { WEATHER } from '../../utils/weather';
 
 export default function MoodDial() {
   const [at, setAt] = useState(2);

@@ -1,0 +1,186 @@
+.as-top {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.as-top .pg-dots i {
+  width: 9px;
+  height: 9px;
+  animation-delay: 0s;
+}
+.as-ask {
+  margin-top: 1.6rem;
+}
+.pg:not([data-calm]) .as-ask > * {
+  animation: pg-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.pg:not([data-calm]) .as-ask > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+.pg:not([data-calm]) .as-ask > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+.as-why {
+  margin-bottom: 1rem;
+  font-weight: 450;
+  color: var(--copper);
+}
+.as-options {
+  margin-top: 2.2rem;
+}
+.as-options li {
+  border-top: 1px solid var(--line);
+}
+.as-options li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.as-options button {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  width: 100%;
+  min-height: 62px;
+  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+  transition: padding-left 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
+}
+/* Each step up the scale is a heavier dot. */
+.as-options i {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.as-options i::after {
+  content: '';
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  scale: calc(0.32 + var(--size) * 0.17);
+  transition: background-color 0.25s, border-color 0.25s, scale 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.as-options button:hover {
+  padding-left: 0.7rem;
+}
+.as-options button:is(:hover, [data-on]) i::after {
+  border-color: var(--copper);
+  background: var(--copper);
+}
+.as-options button[data-on] i::after {
+  scale: 1.15;
+}
+.as-options[data-picked] button:not([data-on]) {
+  opacity: 0.3;
+}
+
+.as-topic {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) 1fr;
+  gap: 0.35rem 1.5rem;
+  align-items: baseline;
+  padding: 1.2rem 0 1.3rem;
+}
+.as-topic .pg-note {
+  grid-column: 2;
+}
+.as-level {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  align-items: center;
+}
+.as-help li {
+  position: relative;
+  max-width: 54ch;
+  padding: 0.55rem 0 0.55rem 1.6rem;
+  font-size: clamp(1.06rem, 1.3vw, 1.2rem);
+  line-height: 1.5;
+}
+.as-help li::before {
+  content: '';
+  position: absolute;
+  top: 1.2em;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--copper);
+}
+.as-hold {
+  padding-bottom: 1rem;
+}
+.as-hold-note {
+  max-width: 52ch;
+  margin-top: 1.6rem;
+}
+.as-kept {
+  margin-top: 1rem;
+  min-height: 1.5em;
+}
+.pg .as-kept-actions {
+  margin-top: 0.6rem;
+}
+
+/* ── Past check-ins ──────────────────────────────────────── */
+.ah-map {
+  overflow-x: auto;
+  padding-bottom: 0.4rem;
+  scrollbar-width: none;
+}
+.ah-line {
+  display: grid;
+  grid-template-columns: 5rem repeat(var(--n), minmax(26px, 44px));
+  align-items: center;
+  height: 40px;
+}
+.ah-line > i {
+  position: relative;
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+.ah-line > i::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+.ah-line > i::after {
+  content: '';
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--copper);
+  scale: var(--s);
+}
+.ah-open {
+  padding: 0.4rem 0 2rem;
+}
+.ah-open .pg-rows > li {
+  border-color: transparent;
+}
+.ah-open .as-topic {
+  padding: 0.5rem 0;
+}
+.ah-open .as-topic .pg-row-name {
+  font-size: 1.1rem;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 599px) {
+  .as-topic {
+    grid-template-columns: 1fr;
+  }
+  .as-topic .pg-note {
+    grid-column: 1;
+  }
+  .as-options button {
+    min-height: 56px;
+  }
+}

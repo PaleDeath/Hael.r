@@ -1,0 +1,33 @@
+.au-form {
+  display: grid;
+  gap: 1.7rem;
+  margin-top: 2.6rem;
+}
+.pg .au-form {
+  max-width: 30rem;
+}
+.au-names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.7rem;
+}
+.au-password {
+  position: relative;
+}
+.au-password .pg-input {
+  padding-right: 4.5rem;
+}
+.au-password .hp-link {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+}
+.au-form .pg-note {
+  margin-top: 0.5rem;
+}
+.au-form :is(.pg-actions, .pg-error) {
+  margin-top: 0;
+}
+.au-other {
+  margin-top: 2.2rem;
+}

@@ -21,12 +21,25 @@ const PostComposer = lazy(() => import('./components/community/PostComposer'));
 const PostDetail = lazy(() => import('./components/community/PostDetail'));
 const AuthPage = lazy(() => import('./components/auth/AuthPage'));
 
+const PageField = lazy(() => import('./components/field/PageField'));
+
 const page = (content: React.ReactNode) => (
-  <div className="bg-[#F5F5F0]">
+  <>
     <Navbar />
     {content}
-  </div>
+  </>
 );
+
+/** Stays mounted from page to page, so the dots travel instead of starting over. Home has its own. */
+const Field: React.FC = () => {
+  const { pathname } = useLocation();
+  if (pathname === '/') return null;
+  return (
+    <Suspense fallback={<div className="pf" />}>
+      <PageField />
+    </Suspense>
+  );
+};
 
 /** New pages open at the top. Back and forward keep the browser's own position. */
 const ScrollToTop: React.FC = () => {
@@ -55,7 +68,8 @@ const App: React.FC = () => {
               <meta name="theme-color" content="#F5F5F0" />
             </Helmet>
             <ScrollToTop />
-            <Suspense fallback={<div className="min-h-screen bg-[#F5F5F0]" />}>
+            <Field />
+            <Suspense fallback={<div className="min-h-screen" />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
 
@@ -73,9 +87,9 @@ const App: React.FC = () => {
                 <Route path="/community" element={page(<PostList />)} />
                 <Route path="/community/new" element={page(<PostComposer />)} />
                 <Route path="/community/:postId" element={page(<PostDetail />)} />
-                <Route path="/auth" element={<AuthPage />} />
-                <Route path="/login" element={<AuthPage defaultTab="login" />} />
-                <Route path="/register" element={<AuthPage defaultTab="register" />} />
+                <Route path="/auth" element={page(<AuthPage />)} />
+                <Route path="/login" element={page(<AuthPage defaultTab="login" />)} />
+                <Route path="/register" element={page(<AuthPage defaultTab="register" />)} />
               </Routes>
             </Suspense>
           </SoundProvider>

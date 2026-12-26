@@ -2,11 +2,8 @@ export interface Question {
   id: string;
   text: string;
   category: MentalHealthCategory;
-  type: QuestionType;
   options: Answer[];
   weight: number;
-  source?: string;
-  followUp?: boolean;
 }
 
 export interface Answer {
@@ -20,18 +17,6 @@ export type MentalHealthCategory =
   | 'stress'
   | 'sleep'
   | 'social';
-
-export type QuestionType = 
-  | 'multiple-choice'
-  | 'scale'
-  | 'yes-no';
-
-export interface QuizState {
-  currentQuestionIndex: number;
-  answers: Record<string, number>;
-  completed: boolean;
-  questionPath: string[];
-}
 
 export interface AnalysisResult {
   categories: Record<MentalHealthCategory, {

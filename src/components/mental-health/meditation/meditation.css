@@ -1,0 +1,156 @@
+.md-about {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.md-list li[data-near] .pg-row-name {
+  color: var(--copper);
+}
+.md-total {
+  font-size: clamp(3rem, 6.5vw, 6.2rem);
+  font-weight: 175;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.pg .md-good {
+  margin-top: 0.8rem;
+}
+.md-empty {
+  max-width: 48ch;
+}
+.md-days {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 2px 0;
+  max-width: 34rem;
+  margin: 1.8rem 0 0.7rem;
+}
+.md-days li {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+}
+.md-days li::before {
+  content: '';
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--line);
+  scale: var(--s);
+}
+.md-days li[data-on]::before {
+  background: var(--copper);
+}
+.md-saved {
+  min-height: 1.5em;
+  margin-top: 0.8rem;
+}
+
+/* ── Player ──────────────────────────────────────────────── */
+.mp {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.5rem clamp(20px, 6vw, 110px) clamp(1.8rem, 5vh, 3.6rem);
+  background: none;
+  text-align: center;
+}
+/* The page itself steps out while someone is sitting. */
+body:has(.mp) :is(.pg, nav) {
+  visibility: hidden;
+}
+.mp-close {
+  position: absolute;
+  top: 1.2rem;
+  right: clamp(20px, 6vw, 110px);
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 48px;
+  transition: opacity 0.8s;
+}
+.mp-foot {
+  width: min(40rem, 100%);
+  margin: 0 auto;
+}
+.mp-line {
+  display: grid;
+  min-height: 4.6rem;
+  margin: 0.9rem auto 0.6rem;
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  line-height: 1.5;
+  text-wrap: balance;
+  place-items: start center;
+}
+.mp-line span {
+  animation: mp-line 1.4s;
+}
+@keyframes mp-line {
+  from {
+    opacity: 0;
+  }
+}
+.mp-controls {
+  display: flex;
+  gap: 1.4rem;
+  align-items: center;
+  transition: opacity 0.8s;
+}
+.mp-play {
+  display: grid;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  place-items: center;
+  transition: background-color 0.3s;
+}
+.mp-play:hover {
+  background: var(--copper);
+}
+.mp-play:disabled {
+  opacity: 0.4;
+}
+.mp-seek {
+  flex: 1;
+  padding-top: 0.9rem;
+}
+.mp-seek .pg-range::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--copper) var(--at), var(--line) var(--at));
+}
+.mp-seek .pg-range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+}
+.mp-seek .pg-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+}
+.mp-seek p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.5rem;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+}
+.mp[data-idle] :is(.mp-close, .mp-controls):not(:focus-within) {
+  opacity: 0.28;
+}
+.mp[data-calm] * {
+  transition: none !important;
+  animation: none !important;
+}
+@media (max-width: 899px) {
+  .mp .pg-title-small {
+    font-size: 2.1rem;
+  }
+}

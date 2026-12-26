@@ -1,0 +1,139 @@
+.mo-word {
+  font-size: clamp(4rem, 10.5vw, 11rem);
+  font-weight: 150;
+  line-height: 0.95;
+}
+.mo-word span {
+  display: inline-block;
+}
+.pg:not([data-calm]) .mo-word span {
+  animation: mo-word 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes mo-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.12em);
+    letter-spacing: 0;
+  }
+}
+.mo-dial {
+  display: block;
+  max-width: 34rem;
+  margin-top: 2.4rem;
+}
+.mo-ends {
+  display: flex;
+  justify-content: space-between;
+  max-width: 34rem;
+  color: var(--soft);
+}
+.pg .mo-tight {
+  margin-top: 0;
+}
+.mo-more .hp-link {
+  margin-top: 0.5rem;
+}
+.mo-form {
+  display: grid;
+  gap: 2.2rem;
+}
+.mo-field {
+  min-width: 0;
+  border: 0;
+}
+.mo-field output {
+  margin-left: 0.6rem;
+  font-weight: 350;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.mo-field legend {
+  margin-bottom: 0.8rem;
+}
+.mo-field [data-unset]::-webkit-slider-thumb {
+  background: var(--paper);
+  border: 1.5px solid var(--copper);
+}
+.mo-field [data-unset]::-moz-range-thumb {
+  background: var(--paper);
+  border: 1.5px solid var(--copper);
+}
+.mo-form .pg-actions {
+  margin-top: 0;
+}
+.mo-found {
+  max-width: 30ch;
+  margin-top: 2rem;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  font-weight: 280;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.mo-count {
+  margin-top: 1.2rem;
+}
+
+.ml-chart {
+  position: relative;
+}
+.ml-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ml-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+.ml-path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+/* The dot is small; the button around it is not. */
+.ml-dot {
+  position: absolute;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  margin: -15px;
+  place-items: center;
+}
+.ml-dot::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: scale 0.3s, background-color 0.3s;
+}
+.ml-dot:is(:hover, [aria-pressed='true'])::before {
+  background: var(--copper);
+  scale: 1.7;
+}
+.ml-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  color: var(--soft);
+}
+.ml-day {
+  min-height: 6.5rem;
+  margin-top: 1.6rem;
+}
+.ml-day b {
+  margin-right: 0.4rem;
+  font-weight: 550;
+}
+.ml-note {
+  max-width: 52ch;
+  margin-top: 0.4rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}

@@ -52,14 +52,15 @@ export async function createPost(authorId: string, data: NewPostInput, username?
     authorAlias: data.isAnonymous ? null : (username || null),
     isLocked: false,
     deleted: false, // Initialize deleted flag
-    moderationResult: moderationResult.flagged ? {
+    // Left out when clean: Firestore refuses a field set to undefined.
+    ...(moderationResult.flagged && { moderationResult: {
       blocked: false,
       flagged: true,
       score: moderationResult.score,
       categories: moderationResult.categories,
       checkedAt: moderationResult.checkedAt,
       reason: moderationResult.reason
-    } : undefined,
+    } }),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   } as any;
@@ -609,14 +610,15 @@ export async function addComment(postId: string, authorId: string, input: NewCom
     authorAlias: input.isAnonymous ? null : (username || null),
     content: sanitize(input.content),
     deleted: false, // Initialize deleted flag
-    moderationResult: moderationResult.flagged ? {
+    // Left out when clean: Firestore refuses a field set to undefined.
+    ...(moderationResult.flagged && { moderationResult: {
       blocked: false,
       flagged: true,
       score: moderationResult.score,
       categories: moderationResult.categories,
       checkedAt: moderationResult.checkedAt,
       reason: moderationResult.reason
-    } : undefined,
+    } }),
     createdAt: serverTimestamp(),
     parentCommentId: input.parentCommentId || null,
     depth: input.depth ?? 0,
@@ -629,25 +631,14 @@ export async function listComments(postId: string, includeDeleted = false): Prom
   try {
     // This query requires a composite index: postId (ascending) + createdAt (ascending)
     // Create it at: https://console.firebase.google.com/v1/r/project/haelr-462818/firestore/indexes
-    let q;
     try {
-      if (includeDeleted) {
-        q = query(
-          collection(db, 'comments'),
-          where('postId', '==', postId),
-          orderBy('createdAt', 'asc'),
-          limit(200)
-        );
-      } else {
-        // Exclude deleted comments - try with deleted filter first
-        q = query(
-          collection(db, 'comments'),
-          where('postId', '==', postId),
-          where('deleted', '==', false),
-          orderBy('createdAt', 'asc'),
-          limit(200)
-        );
-      }
+      // Older comments have no `deleted` field, so asking for deleted == false would hide them. Filtered below instead.
+      const q = query(
+        collection(db, 'comments'),
+        where('postId', '==', postId),
+        orderBy('createdAt', 'asc'),
+        limit(200)
+      );
       const snap = await getDocs(q);
       let comments = snap.docs.map((d) => {
         const data = d.data() as any;

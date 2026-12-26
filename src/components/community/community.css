@@ -1,0 +1,189 @@
+.cm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+.cm-bar form {
+  flex: 1 1 11rem;
+  max-width: 16rem;
+}
+.cm-bar .pg-input {
+  min-height: 44px;
+  padding: 0.4rem 0;
+  font-size: 1.05rem;
+}
+.cm-tagged {
+  margin-bottom: 1rem;
+}
+.cm-post {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 1.4rem;
+  padding: 1.3rem 0 1.2rem;
+}
+.cm-title {
+  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+  overflow-wrap: anywhere;
+  transition: color 0.25s;
+}
+.cm-title:hover {
+  color: var(--copper);
+}
+.cm-cut {
+  display: -webkit-box;
+  max-width: 62ch;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  line-height: 1.5;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+  align-items: center;
+  margin-top: 0.3rem;
+  font-size: 0.98rem;
+  color: var(--soft);
+}
+.cm-meta > button {
+  min-height: 44px;
+  color: var(--soft);
+  text-decoration: underline transparent;
+  text-underline-offset: 0.25em;
+  transition: color 0.25s, text-decoration-color 0.25s;
+}
+.cm-meta > button:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.cm-by {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  min-height: 44px;
+}
+.cm-by i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--copper);
+  border-radius: 50%;
+  background: var(--copper);
+}
+.cm-by[data-anon] i {
+  background: none;
+}
+.cm-votes {
+  display: inline-grid;
+  align-self: start;
+  justify-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.cm-votes button {
+  display: grid;
+  width: 44px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--soft);
+  place-items: center;
+  transition: color 0.25s, translate 0.25s;
+}
+.cm-votes button:first-child:hover {
+  color: var(--ink);
+  translate: 0 -2px;
+}
+.cm-votes button:last-child:hover {
+  color: var(--ink);
+  translate: 0 2px;
+}
+.cm-votes button[aria-pressed='true'] {
+  color: var(--copper);
+}
+.cm-under .cm-votes {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -13px;
+}
+.cm-under .cm-votes button {
+  height: 44px;
+}
+.cm-ghost {
+  height: 128px;
+}
+.pg:not([data-calm]) .cm-ghost {
+  animation: cm-wait 1.6s infinite alternate ease-in-out;
+}
+@keyframes cm-wait {
+  to {
+    background: rgba(26, 26, 26, 0.035);
+  }
+}
+
+.cm-back {
+  margin-bottom: 1.4rem;
+}
+.cm-body,
+.cm-text {
+  max-width: 62ch;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cm-body {
+  margin: 1.8rem 0 1.2rem;
+  font-size: clamp(1.1rem, 1.35vw, 1.25rem);
+}
+.cm-comments > li {
+  padding: 1.2rem 0 0.5rem;
+}
+.cm-comments ul {
+  margin-left: 0.3rem;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
+}
+.cm-comments ul:empty {
+  display: none;
+}
+.cm-comments ul li {
+  padding-top: 0.7rem;
+}
+.cm-form {
+  display: grid;
+  gap: 1.8rem;
+}
+.cm-form .pg-actions {
+  margin-top: 0;
+}
+.cm-first {
+  margin-top: 2.2rem;
+}
+.cm-voice {
+  display: grid;
+  gap: 1.4rem;
+}
+.cm-voice .hp-link {
+  margin-left: 0.4rem;
+}
+.cm-name .hp-link {
+  margin: 0.4rem 0 0;
+}
+.cm-name .pg-error {
+  margin-top: 0;
+}
+@media (max-width: 599px) {
+  .cm-post {
+    gap: 0 0.7rem;
+  }
+  .cm-votes {
+    margin-left: -12px;
+  }
+}

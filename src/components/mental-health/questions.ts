@@ -1,276 +1,82 @@
-import { Question } from './types';
+import type { Answer, MentalHealthCategory, Question } from './types';
 
-const createScaleOptions = () => [
-  { text: "Not at all", value: 0 },
-  { text: "Several days", value: 1 },
-  { text: "More than half the days", value: 2 },
-  { text: "Nearly every day", value: 3 }
-];
+/*
+ * Adapted from the GAD-7, PHQ-9, PSS, ISI and LSAS, with a few of our own in the same voice so a
+ * return visit does not repeat itself. Mixing them means the result is a prompt for reflection,
+ * not a validated score, and the pages say so.
+ */
 
-const createFrequencyOptions = () => [
-  { text: "Never", value: 0 },
-  { text: "Rarely", value: 1 },
-  { text: "Sometimes", value: 2 },
-  { text: "Often", value: 3 },
-  { text: "Very often", value: 4 }
-];
+const scale = (...labels: string[]): Answer[] => labels.map((text, value) => ({ text, value }));
+/** Good things happening often should lower the score. */
+const reversed = (options: Answer[]): Answer[] => options.map((o) => ({ ...o, value: options.length - 1 - o.value }));
 
-const createIntensityOptions = () => [
-  { text: "Not at all", value: 0 },
-  { text: "Slightly", value: 1 },
-  { text: "Moderately", value: 2 },
-  { text: "Severely", value: 3 },
-  { text: "Extremely", value: 4 }
-];
+const DAYS = scale('Not at all', 'Several days', 'More than half the days', 'Nearly every day');
+const OFTEN = scale('Never', 'Rarely', 'Sometimes', 'Often', 'Very often');
+const MUCH = scale('Not at all', 'Slightly', 'Moderately', 'A lot', 'Extremely');
 
-export const anxietyQuestions: Question[] = [
-  // Anxiety Questions (based on GAD-7)
-  {
-    id: 'anx-1',
-    text: "How often have you been feeling nervous, anxious, or on edge?",
-    category: 'anxiety',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1,
-    source: 'GAD-7'
-  },
-  {
-    id: 'anx-2',
-    text: "How often have you found yourself worrying too much about different things?",
-    category: 'anxiety',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1,
-    source: 'GAD-7'
-  },
-  {
-    id: 'anx-3',
-    text: "How often have you had trouble relaxing?",
-    category: 'anxiety',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1,
-    source: 'GAD-7'
-  },
-  {
-    id: 'anx-4',
-    text: "How often have you been so restless that it's hard to sit still?",
-    category: 'anxiety',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1,
-    source: 'GAD-7'
-  },
-  {
-    id: 'anx-5',
-    text: "How often have you felt afraid, as if something awful might happen?",
-    category: 'anxiety',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1.5,
-    source: 'GAD-7'
-  },
-  
-  // Depression Questions (based on PHQ-9)
-  {
-    id: 'dep-1',
-    text: "How often have you had little interest or pleasure in doing things you usually enjoy?",
-    category: 'depression',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1,
-    source: 'PHQ-9'
-  },
-  {
-    id: 'dep-2',
-    text: "How often have you been feeling down, depressed, or hopeless?",
-    category: 'depression',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1.5,
-    source: 'PHQ-9'
-  },
-  {
-    id: 'dep-3',
-    text: "How often have you been having trouble falling or staying asleep, or sleeping too much?",
-    category: 'depression',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1,
-    source: 'PHQ-9'
-  },
-  {
-    id: 'dep-4',
-    text: "How often have you been feeling tired or having little energy?",
-    category: 'depression',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1,
-    source: 'PHQ-9'
-  },
-  {
-    id: 'dep-5',
-    text: "How often have you been having negative thoughts about yourself, or that you are a failure, or have let yourself or your family down?",
-    category: 'depression',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 1.5,
-    source: 'PHQ-9'
-  },
-  {
-    id: 'dep-6',
-    text: "How often have you had thoughts that you would be better off dead, or of hurting yourself in some way?",
-    category: 'depression',
-    type: 'scale',
-    options: createScaleOptions(),
-    weight: 2,
-    source: 'PHQ-9',
-    followUp: true
-  },
+/** The stretch of time each topic asks about. */
+export const WINDOW: Record<MentalHealthCategory, string> = {
+  anxiety: 'Over the past two weeks',
+  depression: 'Over the past two weeks',
+  stress: 'Over the past month',
+  sleep: 'Over the past two weeks',
+  social: 'In general, lately',
+};
 
-  // Stress Questions (based on Perceived Stress Scale)
-  {
-    id: 'str-1',
-    text: "In the last month, how often have you felt that you were unable to control the important things in your life?",
-    category: 'stress',
-    type: 'scale',
-    options: createFrequencyOptions(),
-    weight: 1,
-    source: 'PSS'
-  },
-  {
-    id: 'str-2',
-    text: "In the last month, how often have you felt confident about your ability to handle your personal problems?",
-    category: 'stress',
-    type: 'scale',
-    options: createFrequencyOptions().map(option => ({ ...option, value: 4 - option.value })), // Reverse scored
-    weight: 1,
-    source: 'PSS'
-  },
-  {
-    id: 'str-3',
-    text: "In the last month, how often have you felt that things were going your way?",
-    category: 'stress',
-    type: 'scale',
-    options: createFrequencyOptions().map(option => ({ ...option, value: 4 - option.value })), // Reverse scored
-    weight: 1,
-    source: 'PSS'
-  },
-  {
-    id: 'str-4',
-    text: "In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?",
-    category: 'stress',
-    type: 'scale',
-    options: createFrequencyOptions(),
-    weight: 1.5,
-    source: 'PSS'
-  },
+/** Asked only when the answers around it call for it. */
+export const SENSITIVE = 'dep-6';
 
-  // Sleep Questions (based on Insomnia Severity Index)
-  {
-    id: 'slp-1',
-    text: "How would you rate your current sleep problem: difficulty falling asleep?",
-    category: 'sleep',
-    type: 'scale',
-    options: createIntensityOptions(),
-    weight: 1,
-    source: 'ISI'
-  },
-  {
-    id: 'slp-2',
-    text: "How would you rate your current sleep problem: difficulty staying asleep?",
-    category: 'sleep',
-    type: 'scale',
-    options: createIntensityOptions(),
-    weight: 1,
-    source: 'ISI'
-  },
-  {
-    id: 'slp-3',
-    text: "How satisfied/dissatisfied are you with your current sleep pattern?",
-    category: 'sleep',
-    type: 'scale',
-    options: [
-      { text: "Very satisfied", value: 0 },
-      { text: "Satisfied", value: 1 },
-      { text: "Neutral", value: 2 },
-      { text: "Dissatisfied", value: 3 },
-      { text: "Very dissatisfied", value: 4 }
-    ],
-    weight: 1,
-    source: 'ISI'
-  },
-  {
-    id: 'slp-4',
-    text: "How NOTICEABLE to others do you think your sleep problem is in terms of impairing the quality of your life?",
-    category: 'sleep',
-    type: 'scale',
-    options: createIntensityOptions(),
-    weight: 1,
-    source: 'ISI'
-  },
-  {
-    id: 'slp-5',
-    text: "How WORRIED/distressed are you about your current sleep problem?",
-    category: 'sleep',
-    type: 'scale',
-    options: createIntensityOptions(),
-    weight: 1.5,
-    source: 'ISI'
-  },
+const ask = (category: MentalHealthCategory, id: string, text: string, options: Answer[], weight = 1): Question => ({
+  id,
+  text,
+  category,
+  options,
+  weight,
+});
 
-  // Social Questions (based on LSAS - Liebowitz Social Anxiety Scale)
-  {
-    id: 'soc-1',
-    text: "How anxious or fearful do you feel when meeting strangers?",
-    category: 'social',
-    type: 'scale',
-    options: createIntensityOptions(),
-    weight: 1,
-    source: 'LSAS'
-  },
-  {
-    id: 'soc-2',
-    text: "How likely are you to avoid situations where you have to meet strangers?",
-    category: 'social',
-    type: 'scale',
-    options: [
-      { text: "Never avoid", value: 0 },
-      { text: "Sometimes avoid", value: 1 },
-      { text: "Often avoid", value: 2 },
-      { text: "Usually avoid", value: 3 },
-      { text: "Always avoid", value: 4 }
-    ],
-    weight: 1,
-    source: 'LSAS'
-  },
-  {
-    id: 'soc-3',
-    text: "How anxious or fearful do you feel when speaking up at a meeting or in a group?",
-    category: 'social',
-    type: 'scale',
-    options: createIntensityOptions(),
-    weight: 1,
-    source: 'LSAS'
-  },
-  {
-    id: 'soc-4',
-    text: "How anxious or fearful do you feel when you are criticized or rejected?",
-    category: 'social',
-    type: 'scale',
-    options: createIntensityOptions(),
-    weight: 1.5,
-    source: 'LSAS'
-  },
-];
-
-// Add other specific question arrays here if they exist, e.g.:
-// export const depressionQuestions: Question[] = [...];
-// export const stressQuestions: Question[] = [...];
-
-// Combine all question arrays into one
 export const allQuestions: Question[] = [
-  ...anxietyQuestions,
-  // ...depressionQuestions, // Uncomment if depressionQuestions exists
-  // ...stressQuestions,   // Uncomment if stressQuestions exists
-]; 
+  ask('anxiety', 'anx-1', 'How often have you felt nervous, anxious or on edge?', DAYS),
+  ask('anxiety', 'anx-2', 'How often have you worried too much about different things?', DAYS),
+  ask('anxiety', 'anx-3', 'How often have you had trouble relaxing?', DAYS),
+  ask('anxiety', 'anx-4', 'How often have you been so restless that it was hard to sit still?', DAYS),
+  ask('anxiety', 'anx-5', 'How often have you felt afraid, as if something awful might happen?', DAYS, 1.5),
+  ask('anxiety', 'anx-6', 'How often has worry kept you from something you wanted to do?', DAYS, 1.5),
+  ask('anxiety', 'anx-7', 'How often has your body felt it: a tight chest, a clenched jaw, a racing heart?', DAYS),
+  ask('anxiety', 'anx-8', 'How often have small things annoyed you more than they should?', DAYS),
+
+  ask('depression', 'dep-1', 'How often have you had little interest or pleasure in things you usually enjoy?', DAYS),
+  ask('depression', 'dep-2', 'How often have you felt down, depressed or hopeless?', DAYS, 1.5),
+  ask('depression', 'dep-4', 'How often have you felt tired, or had little energy?', DAYS),
+  ask('depression', 'dep-5', 'How often have you felt bad about yourself, or that you have let people down?', DAYS, 1.5),
+  ask('depression', SENSITIVE, 'How often have you thought you would be better off dead, or of hurting yourself?', DAYS, 2),
+  ask('depression', 'dep-7', 'How often has it been hard to concentrate on something like reading or a film?', DAYS),
+  ask('depression', 'dep-8', 'How often has starting an ordinary task felt like too much?', DAYS),
+  ask('depression', 'dep-9', 'How often have you had no appetite, or eaten far more than you wanted?', DAYS),
+
+  ask('stress', 'str-1', 'How often have you felt unable to control the important things in your life?', OFTEN),
+  ask('stress', 'str-2', 'How often have you felt confident about handling your own problems?', reversed(OFTEN)),
+  ask('stress', 'str-3', 'How often have you felt that things were going your way?', reversed(OFTEN)),
+  ask('stress', 'str-4', 'How often have difficulties piled up so high that you could not get over them?', OFTEN, 1.5),
+  ask('stress', 'str-5', 'How often have you been upset by something you did not see coming?', OFTEN),
+  ask('stress', 'str-6', 'How often have you had real time to recover between one demand and the next?', reversed(OFTEN)),
+  ask('stress', 'str-7', 'How often have you found you could not cope with everything you had to do?', OFTEN, 1.5),
+
+  ask('sleep', 'slp-1', 'How much trouble have you had falling asleep?', MUCH),
+  ask('sleep', 'slp-2', 'How much trouble have you had staying asleep?', MUCH),
+  ask('sleep', 'slp-3', 'How do you feel about the way you are sleeping?', scale('Very happy with it', 'Happy with it', 'Neither way', 'Unhappy with it', 'Very unhappy with it')),
+  ask('sleep', 'slp-4', 'How much has poor sleep got in the way of your days?', MUCH, 1.5),
+  ask('sleep', 'slp-5', 'How worried are you about your sleep?', MUCH),
+  ask('sleep', 'slp-6', 'How often have you woken up feeling rested?', reversed(OFTEN)),
+  ask('sleep', 'slp-7', 'How often has your mind been too busy to let you sleep?', OFTEN),
+
+  ask('social', 'soc-1', 'How anxious do you feel when you meet someone new?', MUCH),
+  ask('social', 'soc-2', 'How often do you avoid places where you would have to meet new people?', OFTEN),
+  ask('social', 'soc-3', 'How anxious do you feel speaking up in a group?', MUCH),
+  ask('social', 'soc-4', 'How hard is it on you when someone criticises or rejects you?', MUCH),
+  ask('social', 'soc-5', 'How often do you turn down plans you would have liked to say yes to?', OFTEN, 1.5),
+  ask('social', 'soc-6', 'How often have you felt alone, even with people around?', OFTEN, 1.5),
+  ask('social', 'soc-7', 'How often can you reach someone you trust when things are hard?', reversed(OFTEN)),
+  ask('social', 'soc-8', 'How often do you replay a conversation afterwards, worrying how you came across?', OFTEN),
+];
+
+export const questionById = (id: string) => allQuestions.find((q) => q.id === id);
