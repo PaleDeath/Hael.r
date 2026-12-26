@@ -1,6 +1,12 @@
 // Runs the logic people rely on, without a browser: npm run check
 import assert from 'node:assert/strict';
+import process from 'node:process';
 import { createServer } from 'vite';
+
+// Some modules load the Firebase config, which stops without settings. Nothing here goes online, so any value will do.
+for (const key of ['API_KEY', 'AUTH_DOMAIN', 'PROJECT_ID', 'STORAGE_BUCKET', 'MESSAGING_SENDER_ID', 'APP_ID']) {
+  process.env[`VITE_FIREBASE_${key}`] = 'check';
+}
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
 const load = (path) => vite.ssrLoadModule(path);
