@@ -1,4 +1,4 @@
-# Production: build with real Firebase web config, deploy static hosting to Firebase.
+# Vercel deploys main from GitHub. Keep Firebase Hosting available as a manual fallback.
 # Prerequisites (GitHub → Settings → Secrets and variables → Actions):
 #   FIREBASE_SERVICE_ACCOUNT — full JSON of a GCP service account with
 #     roles including Firebase Hosting Admin (same secret name as
@@ -7,13 +7,10 @@
 #   VITE_FIREBASE_STORAGE_BUCKET, VITE_FIREBASE_MESSAGING_SENDER_ID,
 #   VITE_FIREBASE_APP_ID — same values as in Firebase Console → Web app config.
 #
-# Preview deployments: connect this repo in Vercel (see vercel.json); PRs get
-# preview URLs there automatically — this workflow only targets Firebase prod.
-name: Deploy production (Firebase Hosting)
+name: Deploy Firebase Hosting manually
 
 on:
-  push:
-    branches: [main, master]
+  workflow_dispatch:
 
 permissions:
   contents: read
