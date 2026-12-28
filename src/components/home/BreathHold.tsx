@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { Dots } from '../page/Page';
 import { field } from './field';
 import { prefersReducedMotion } from '../../utils/motion';
 
@@ -74,6 +75,7 @@ export default function BreathHold() {
       onComplete: () => {
         if (depth >= COUNTS_AS_BREATH) {
           field.breaths += 1;
+          if (field.breaths === 3) field.redraw?.();
           setCount(field.breaths);
         }
         // Still holding: the next breath starts by itself, until all three are done.
@@ -127,9 +129,10 @@ export default function BreathHold() {
       >
         <span className="hp-hold-fill" aria-hidden />
         <span aria-live="polite">{WORDS[phase]}</span>
+        <Dots value={count} of={3} label={`${Math.min(count, 3)} of 3 breaths`} />
       </button>
       <p className="hp-note" aria-live="polite">
-        {AFTER[Math.min(count, 3)] || 'Keep holding and it breathes with you. Three breaths.'}
+        {AFTER[Math.min(count, 3)] || 'Keep holding to follow all three.'}
       </p>
     </div>
   );

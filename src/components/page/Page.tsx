@@ -1,8 +1,16 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { ArrowUp } from 'lucide-react';
+import Rosette from '../Rosette';
 import { prefersReducedMotion } from '../../utils/motion';
 import './page.css';
+
+/** A short status for waiting on data within an open page. */
+export function Loading({ children }: { children: ReactNode }) {
+  return <p role="status" className="pg-wait pg-note">
+    <span aria-hidden="true"><i /><i /><i /></span>{children}
+  </p>;
+}
 
 interface PageProps {
   name: string;
@@ -20,11 +28,9 @@ export default function Page({ name, children, width = 'half', art = true }: Pag
       <Helmet>
         <title>{`${name} · Hael.r`}</title>
       </Helmet>
-      <Link to="/" className="pg-home" aria-label="Hael.r, home">
-        Hael<i />r
-      </Link>
-      <main className="pg-main">{children}</main>
+      <main tabIndex={-1} className="pg-main">{children}</main>
       <footer className="pg-foot">
+        <Rosette compact petals={8} />
         <p>
           Hael.r is a place to check in, not a medical service. If you need someone now, call <a href="tel:14416">14416</a>{' '}
           (Tele-MANAS, India, free at any hour) or find a line near you at{' '}
@@ -33,6 +39,10 @@ export default function Page({ name, children, width = 'half', art = true }: Pag
           </a>
           .
         </p>
+        <button type="button" className="pg-top no-print" onClick={() => {
+          document.querySelector<HTMLElement>('.pg-main')?.focus({ preventScroll: true });
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+        }}>Back to top <ArrowUp size={17} strokeWidth={1.6} aria-hidden /></button>
       </footer>
     </div>
   );

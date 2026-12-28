@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
+import { prefersReducedMotion } from '../utils/motion';
 
-const SELECTOR =
-  'button:not([disabled]), [data-cursor="magnetic"]:not([disabled]), input[type="button"]:not([disabled]), input[type="submit"]:not([disabled])';
+const SELECTOR = '.hp-button:not([disabled]), [data-cursor="magnetic"]:not([disabled])';
 
 const ZONE_PX = 80;
-const PULL = 0.3;
+const PULL = 0.12;
 const MOVE_DURATION = 0.4;
 const RESET_EASE = 'elastic.out(1, 0.3)';
 const RESET_DURATION = 0.85;
@@ -16,7 +16,7 @@ function isAriaDisabled(el: Element): boolean {
 
 function collectMagneticElements(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>(SELECTOR)).filter((el) => {
-    if (isAriaDisabled(el)) return false;
+    if (isAriaDisabled(el) || el.closest('dialog')) return false;
     const cs = window.getComputedStyle(el);
     return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.pointerEvents !== 'none';
   });
@@ -26,10 +26,7 @@ export const useMagneticCursor = (enabled: boolean) => {
   const [isNearMagnetic, setIsNearMagnetic] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reducedMotion.matches) return;
+    if (!enabled || prefersReducedMotion()) return;
 
     let magneticEls = collectMagneticElements();
 
@@ -45,12 +42,13 @@ export const useMagneticCursor = (enabled: boolean) => {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['disabled', 'aria-disabled', 'class', 'style'],
+      attributeFilter: ['disabled', 'aria-disabled', 'class'],
     });
 
     let lastClosest: HTMLElement | null = null;
 
     const onMove = (e: MouseEvent) => {
+      if ((e.target as Element)?.closest('dialog')) return;
       const cx = e.clientX;
       const cy = e.clientY;
 

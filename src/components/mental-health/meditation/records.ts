@@ -31,15 +31,21 @@ function readLocal(): Stored[] {
   }
 }
 
-export async function loadSat(signedIn: boolean): Promise<Sat[]> {
+export async function readPractice(signedIn: boolean) {
   const all: Sat[] = readLocal().map((s) => ({ id: String(s.id), type: s.type, minutes: s.duration, date: new Date(s.date) }));
+  let failed = false;
   if (signedIn) {
     const res = await meditationService.getUserMeditationSessions(365);
+    failed = !res.success;
     if (res.success && 'sessions' in res) {
       for (const s of res.sessions ?? []) all.push({ id: s.id!, type: s.type, minutes: s.duration, date: s.createdAt });
     }
   }
-  return all.sort((a, b) => b.date.getTime() - a.date.getTime());
+  return { entries: all.sort((a, b) => b.date.getTime() - a.date.getTime()), failed };
+}
+
+export async function loadSat(signedIn: boolean): Promise<Sat[]> {
+  return (await readPractice(signedIn)).entries;
 }
 
 export async function saveSat(sitting: Sitting, seconds: number, completed: boolean, signedIn: boolean): Promise<Sat | null> {

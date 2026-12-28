@@ -1,33 +1,214 @@
-.au-form {
-  display: grid;
-  gap: 1.7rem;
-  margin-top: 2.6rem;
+/* Keep both routes on the same baseline when the form changes. */
+.pg .pg-main:has(> .au) {
+  padding-top: clamp(6.5rem, 14.5svh, 12rem);
+  padding-bottom: clamp(2rem, 5svh, 5rem);
 }
-.pg .au-form {
-  max-width: 30rem;
+.au-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3.2vw, 3.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.au-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  font-weight: 420;
+  color: var(--soft);
+}
+.au-nav > [aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  border-bottom: 2px solid;
+}
+.au-nav .au-guest {
+  gap: 0.42rem;
+  margin-left: auto;
+  font-weight: 365;
+  font-size: 0.92rem;
+}
+.au-nav [aria-current], .au-nav a:hover, .au h1 span,
+.au .au-google:hover, .au .au-reveal:hover, .au-hint[data-met] { color: var(--copper); }
+.au .pg-title {
+  margin-top: clamp(2rem, 5.4svh, 4.5rem);
+  font-size: min(6.55vw, 10.8svh, 6.65rem);
+  font-weight: 205;
+  line-height: 1.04;
+  letter-spacing: -0.068em;
+}
+.au[data-joining] .pg-title { font-size: min(5.98vw, 10.2svh, 6.1rem); }
+.au-intro {
+  margin-top: 1.15rem;
+  font-size: clamp(1rem, 1.29vw, 1.22rem);
+  line-height: 1.5;
+  letter-spacing: -0.014em;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.au-form { margin-top: clamp(2rem, 5svh, 4.5rem); }
+.au-intro + .au-form { margin-top: clamp(1rem, 2svh, 2rem); }
+.au-form fieldset {
+  display: grid;
+  min-width: 0;
+  gap: clamp(1rem, 2.3svh, 1.8rem);
 }
 .au-names {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.7rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.1rem, 2vw, 2rem);
 }
-.au-password {
+.au-field, .au-password { min-width: 0; }
+.au-line {
   position: relative;
+  font-size: clamp(1.15rem, 1.55vw, 1.5rem);
+  border-bottom: 1px solid var(--line);
 }
-.au-password .pg-input {
-  padding-right: 4.5rem;
+.au-line::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  border-bottom: 2px solid var(--copper);
+  transform-origin: left;
+  transform: scaleX(0);
 }
-.au-password .hp-link {
+.au-line:has(:is(input:focus, [aria-invalid='true']))::after { transform: scaleX(1); }
+.au-line label {
+  position: absolute;
+  left: 0;
+  bottom: 0.68rem;
+  color: var(--soft);
+  font-weight: 350;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  transform-origin: left;
+  pointer-events: none;
+}
+.au-line input {
+  display: block;
+  width: 100%;
+  padding: 1.85rem 0 0.67rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  line-height: 1.4;
+  caret-color: var(--copper);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  scroll-margin-block: 2rem;
+}
+.au .au-line input:focus-visible { outline: none; }
+.au-line input:is(:focus, :not(:placeholder-shown), :autofill) + label {
+  transform: translateY(-1.55em) scale(0.74);
+  font-weight: 450;
+}
+.au-line input:focus + label { color: var(--copper); }
+.au-password input { padding-right: 5.5rem; }
+/* Edge adds its own eye while typing. Keep one reveal button in the tab order. */
+.au-password input::-ms-reveal { display: none; }
+.au .au-reveal {
   position: absolute;
   right: 0;
-  bottom: 4px;
+  bottom: 0.2rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  font-size: 0.93rem;
+  color: var(--soft);
+  font-weight: 410;
+  letter-spacing: -0.015em;
 }
-.au-form .pg-note {
+.au-hint, .au-error {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
   margin-top: 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--soft);
 }
-.au-form :is(.pg-actions, .pg-error) {
-  margin-top: 0;
+.au-error { color: var(--copper); font-weight: 430; }
+.au-form > .au-error { margin-top: 1.4rem; font-size: 1rem; }
+.au .pg-actions { gap: 0.7rem clamp(1.5rem, 2.7vw, 2.9rem); margin-top: clamp(1.9rem, 4.8svh, 3.6rem); }
+.au .hp-button { position: relative; gap: 1.65rem; }
+/* Keep both actions in place while waiting for the account service. */
+.au .hp-button[data-pending] > :not(.au-working) { visibility: hidden; }
+.au-working { position: absolute; inset: 0; display: grid; place-items: center; }
+.au .au-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  font-weight: 420;
+  letter-spacing: -0.015em;
 }
-.au-other {
-  margin-top: 2.2rem;
+.au .au-google:disabled { color: var(--soft); }
+.pg:not([data-calm]) .au section { animation: pg-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.pg:not([data-calm]) .au-line label { transition: transform 0.24s ease, color 0.2s; }
+.pg:not([data-calm]) .au-line::after { transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pg:not([data-calm]) .au-nav a[aria-current]::after { animation: au-mark 0.4s ease-out backwards; transform-origin: right; }
+.pg:not([data-calm]) .au[data-joining] .au-nav a[aria-current]::after { transform-origin: left; }
+.pg[data-calm] .au .hp-button svg { translate: none; }
+@keyframes au-mark {
+  from { transform: scaleX(0); }
+}
+
+@media (max-width: 899px) {
+  .pg[data-art] .pg-main:has(> .au) { padding-top: max(31svh, 144px); }
+  .pg[data-width='half'] .pg-main > .au { max-width: 35rem; margin-inline: auto; }
+  .site-nav:has(+ .pg .au) .site-menu { position: absolute; }
+  .au-nav a { min-height: 44px; }
+  .au .pg-title, .au[data-joining] .pg-title { margin-top: clamp(1.35rem, 3.4svh, 2.3rem); }
+  .au .pg-title { font-size: min(12.8vw, 5.25rem); }
+  .au[data-joining] .pg-title { font-size: min(11.9vw, 4.85rem); }
+  .au-intro { margin-top: 0.85rem; }
+  .au-form { margin-top: 1.3rem; }
+  .au-intro + .au-form { margin-top: 0.68rem; }
+  .au-form fieldset { gap: 0.68rem; }
+  .au .pg-actions { margin-top: 1.85rem; }
+}
+@media (max-width: 470px), (min-width: 900px) and (max-width: 1040px) {
+  .au-nav { gap: 1.4rem; font-size: 0.94rem; }
+  .au-nav .au-guest { font-size: 0.84rem; gap: 0.25rem; }
+  .au .pg-actions { gap: 0.65rem 1.35rem; }
+  .au .hp-button { gap: 0.85rem; padding-inline: 1.15rem; }
+  .au .au-google { gap: 0.5rem; font-size: 0.93rem; }
+}
+@media (max-width: 365px) {
+  .au-nav { font-size: 0.9rem; gap: 0.9rem; }
+  .au-nav .au-guest svg { display: none; }
+  .au .pg-actions { gap: 0.25rem 1rem; }
+  .au .hp-button { padding-inline: 0.95rem; }
+  .au .au-google { font-size: 0.88rem; }
+}
+@media (max-width: 340px) {
+  .au .hp-button svg { display: none; }
+  .au-working { font-size: 0.8rem; }
+  .au .pg-actions { column-gap: 0.7rem; }
+}
+@media (min-width: 900px) and (max-height: 735px) {
+  .pg .pg-main:has(> .au) { padding-top: 5.25rem; }
+  .au-nav a { min-height: 44px; }
+  .au .pg-title { margin-top: 1.5rem; }
+  .au-intro { margin-top: 0.75rem; }
+  .au-intro + .au-form { margin-top: 0.6rem; }
+  .au-form fieldset { gap: 0.65rem; }
+  .au .pg-actions { margin-top: 1.5rem; }
+}
+@media (max-width: 899px) and (max-height: 775px) {
+  .au .pg-title, .au[data-joining] .pg-title { margin-top: 1rem; }
+  .au-intro { margin-top: 0.65rem; font-size: 0.96rem; }
+  .au-intro + .au-form { margin-top: 0.45rem; }
+  .au-form fieldset { gap: 0.45rem; }
+  .au-line input { padding-block: 1.5rem 0.5rem; }
+  .au-line label { bottom: 0.5rem; }
+  .au .au-reveal { bottom: 0; }
+  .au .pg-actions { margin-top: 1.1rem; }
+}
+@media (max-width: 470px) and (max-height: 690px) {
+  .pg[data-art] .pg-main:has(> .au) { padding-top: max(29svh, 144px); }
+  .au .hp-button { min-height: 46px; }
 }

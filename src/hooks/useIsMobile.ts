@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 
-const MOBILE_BREAKPOINT = 768;
+/** Viewports below this use the compact home layout; keeps phones & tablets off the desktop parallax build. */
+const MOBILE_BREAKPOINT = 1024;
 
 const MOBILE_UA_REGEX = /mobile|iphone|ipod|android|blackberry|opera mini|iemobile|wpdesktop/i;
 

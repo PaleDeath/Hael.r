@@ -1,138 +1,161 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useArt } from '../field/art';
-import Page from '../page/Page';
+import Page, { Loading } from '../page/Page';
 import ConfirmModal from '../ui/ConfirmModal';
 import { NAMES } from './analyzer';
 import { CATEGORIES } from './questionLogic';
-import { loadCheckIns, removeCheckIn, type CheckIn } from './records';
+import { readHistory, removeCheckIn, type CheckIn } from './records';
+import type { MentalHealthCategory } from './types';
+import { dayOf, ymd } from './mood/records';
 import { Topics } from './Results';
 import './assessment.css';
+import './history.css';
 
-const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-const day = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const date = (entry: CheckIn) => dayOf(entry.date) ?? new Date(entry.date);
+const day = (entry: CheckIn) => date(entry).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const time = (entry: CheckIn) => date(entry).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const newCheckIn = <Link to="/assessment" state={{ checkIn: 'start' }} className="hp-button">Check in <ArrowRight size={19} /></Link>;
 
 export default function AssessmentHistoryPage() {
-  const { isAuthenticated, loading } = useAuth();
-  const [all, setAll] = useState<CheckIn[] | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
-  const [doomed, setDoomed] = useState<CheckIn | null>(null);
-  const [error, setError] = useState('');
-  useArt({ figure: 'tree', x: 0.56, scale: 0.95 });
+  const { currentUser, loading } = useAuth();
+  return <Page name="Past check-ins" art="short">
+    <History key={currentUser?.uid} signedIn={!!currentUser} loading={loading} />
+  </Page>;
+}
+
+function History({ signedIn, loading }: { signedIn: boolean; loading: boolean }) {
+  const [history, setHistory] = useState<Awaited<ReturnType<typeof readHistory>>>();
+  const historyDay = useLocation().state?.historyDay;
+  const [attempt, setAttempt] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [topic, setTopic] = useState<MentalHealthCategory | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const entries = history?.entries ?? [];
+  const entry = entries[index];
+  const heading = useRef<HTMLHeadingElement>(null);
+  const count = entries.length - index;
+  useArt({ figure: 'canopy', x: 0.48, y: 0.04, scale: 1.05, short: true, progress: count });
 
   useEffect(() => {
     if (loading) return;
     let live = true;
-    loadCheckIns(isAuthenticated).then((list) => live && setAll(list));
-    return () => {
-      live = false;
-    };
-  }, [isAuthenticated, loading]);
+    readHistory(signedIn).then(value => {
+      if (!live) return;
+      const selected = historyDay ? value.entries.findIndex(item => ymd(date(item)) === historyDay) : 0;
+      setIndex(Math.max(0, selected));
+      setHistory(value);
+    });
+    return () => { live = false; };
+  }, [signedIn, loading, attempt, historyDay]);
 
-  const remove = async () => {
-    if (!doomed) return;
-    if (await removeCheckIn(doomed)) setAll((list) => list?.filter((c) => c.id !== doomed.id) ?? null);
-    else setError('That one could not be deleted. Try again in a moment.');
-    setDoomed(null);
+  const select = (next: number) => {
+    setIndex(next);
+    setMessage('');
   };
 
-  if (!all) return <Page name="Past check-ins">{null}</Page>;
-
-  if (!all.length) {
-    return (
-      <Page name="Past check-ins">
-        <h1 className="pg-title">Nothing here yet.</h1>
-        <p className="hp-body">After your first check-in, this page keeps each one, so you can see what is changing.</p>
-        <div className="pg-actions">
-          <Link to="/assessment" className="hp-button">
-            Take the first one
-          </Link>
-        </div>
-      </Page>
-    );
+  async function remove() {
+    if (busy || !history) return;
+    setBusy(true);
+    const removed = await removeCheckIn(entry).catch(() => false);
+    setBusy(false);
+    setConfirm(false);
+    if (!removed) return setMessage('We couldn’t delete that check-in. Please try again.');
+    setHistory({ ...history, entries: entries.filter(item => item !== entry) });
+    setIndex(Math.max(0, Math.min(index, entries.length - 2)));
+    setMessage('Check-in deleted.');
+    setTopic(null);
+    requestAnimationFrame(() => heading.current?.focus());
   }
 
-  const lately = all.slice(0, 12).reverse();
-  return (
-    <Page name="Past check-ins">
-      <h1 className="pg-title">
-        {WORDS[all.length] ?? all.length} check-in{all.length > 1 && 's'}.
-      </h1>
-      <p className="hp-body">The last was on {day(all[0].date)}.</p>
-      <div className="pg-actions">
-        <Link to="/assessment" className="hp-button">
-          Check in again
-        </Link>
+  if (!history || loading) return <Loading>Opening your check-ins…</Loading>;
+  return <section className="ah">
+    <p className="hp-part">Assessment history</p>
+    <h1 className="pg-title" ref={heading} tabIndex={-1}>Past check-ins<span>.</span></h1>
+    {history.failed && <p role="alert" className="pg-note ah-warning">
+      Some account check-ins couldn’t load.{' '}
+      <button className="hp-link" onClick={() => { select(0); setHistory(undefined); setAttempt(attempt + 1); }}>Try again</button>
+    </p>}
+    {entry ? <>
+      <div className="ah-date">
+        <div aria-live="polite" aria-atomic="true">
+          <time dateTime={entry.date}>{day(entry)}</time>
+          <p>{time(entry)} · {entry.cloud ? 'In your account' : 'On this device'}</p>
+        </div>
+        {entries.length > 1 && <div className="ah-arrows">
+          <button aria-label="Previous check-in" disabled={count === 1} onClick={() => select(index + 1)}><ArrowLeft /></button>
+          <button aria-label="Next check-in" disabled={!index} onClick={() => select(index - 1)}><ArrowRight /></button>
+        </div>}
       </div>
+      {entries.length > 1 && <Timeline {...{ entries, index, select }} />}
+      <div className="ah-read">
+        <h2 className="pg-h2">Your five topics</h2>
+        <Topics entry={entry} previous={entries[index + 1]} open={topic} onToggle={c => setTopic(topic === c ? null : c)} />
+      </div>
+      <div className="pg-actions">
+        {newCheckIn}
+        <button type="button" className="hp-link" onClick={() => setConfirm(true)}>Delete this check-in</button>
+      </div>
+      <ConfirmModal isOpen={confirm} loading={busy} onClose={() => setConfirm(false)} onConfirm={remove}
+        title="Delete this check-in?" confirmText="Delete it" cancelText="Keep it"
+        message={`Your answers from ${day(entry)} at ${time(entry)} will be gone for good.`} />
+    </> : <>
+      {!history.failed && <p className="hp-body">After your first check-in, you can come back here to see how things change over time.</p>}
+      <div className="pg-actions">{newCheckIn}</div>
+    </>}
+    <p className="pg-note" role="status">{message}</p>
+  </section>;
+}
 
-      {lately.length > 1 && (
-        <section className="pg-section">
-          <h2 className="pg-h2">Bigger dots are heavier</h2>
-          <div className="ah-map" tabIndex={0} role="group" aria-label="Each topic over time">
-            {CATEGORIES.map((c) => (
-              <p key={c} className="ah-line" style={{ '--n': lately.length } as React.CSSProperties}>
-                <span>{NAMES[c]}</span>
-                {lately.map((entry) => {
-                  const score = Math.min(100, entry.result.categories[c]?.score ?? 0);
-                  return (
-                    <i
-                      key={entry.id}
-                      role="img"
-                      aria-label={`${day(entry.date)}: ${Math.round(score)} out of 100`}
-                      title={`${day(entry.date)}: ${Math.round(score)}`}
-                      style={{ '--s': 0.14 + 0.86 * Math.sqrt(score / 100) } as React.CSSProperties}
-                    />
-                  );
-                })}
-              </p>
-            ))}
-          </div>
-          <p className="pg-note">Oldest on the left, latest on the right.</p>
-        </section>
-      )}
+interface TimelineProps {
+  entries: CheckIn[];
+  index: number;
+  select: (index: number) => void;
+}
 
-      <section className="pg-section">
-        {error && (
-          <p className="pg-error" role="alert">
-            {error}
-          </p>
-        )}
-        <ul className="pg-rows">
-          {all.map((entry, i) => (
-            <li key={entry.id}>
-              <button
-                type="button"
-                className="pg-row"
-                aria-expanded={open === entry.id}
-                onClick={() => setOpen(open === entry.id ? null : entry.id)}
-              >
-                <span className="pg-row-name">{day(entry.date)}</span>
-                <span className="pg-row-side">{open === entry.id ? 'Close' : 'Open'}</span>
-              </button>
-              {open === entry.id && (
-                <div className="ah-open">
-                  <Topics entry={entry} previous={all[i + 1]} />
-                  <button type="button" className="hp-link" onClick={() => setDoomed(entry)}>
-                    Delete this check-in
-                  </button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <ConfirmModal
-        isOpen={!!doomed}
-        onClose={() => setDoomed(null)}
-        onConfirm={remove}
-        title="Delete this check-in?"
-        message={doomed ? `Your answers from ${day(doomed.date)} will be gone for good.` : ''}
-        confirmText="Delete it"
-        cancelText="Keep it"
-      />
-    </Page>
-  );
+function Timeline({ entries, index, select }: TimelineProps) {
+  const start = Math.max(0, Math.min(index - 3, entries.length - 7));
+  const window = entries.slice(start, start + 7).reverse();
+  const current = useRef<HTMLButtonElement>(null);
+  return <div className="ah-timeline">
+    <div className="ah-chart" role="group" aria-label="Choose a check-in, oldest on the left">
+      <div aria-hidden="true">{CATEGORIES.map(c => <span key={c}>{NAMES[c]}</span>)}</div>
+      {window.map((item, i) => {
+        const at = start + window.length - i - 1;
+        const label = CATEGORIES.map(c => {
+          const score = item.result.categories[c]?.score;
+          return NAMES[c] + ' ' + (score === undefined ? 'unavailable' : Math.min(100, Math.round(score)));
+        });
+        return <button key={at} ref={index === at ? current : null} aria-pressed={at === index}
+          aria-label={day(item) + ', ' + time(item) + '. ' + label.join(', ')}
+          onClick={() => select(at)}
+          onKeyDown={event => {
+            const next = ({ ArrowLeft: at + 1, ArrowRight: at - 1, Home: entries.length - 1, End: 0 } as Record<string, number>)[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            select(Math.max(0, Math.min(entries.length - 1, next)));
+            requestAnimationFrame(() => current.current?.focus({ preventScroll: true }));
+          }}>
+          {CATEGORIES.map(c => {
+            const score = item.result.categories[c]?.score;
+            const radius = 0.19 + 0.81 * Math.sqrt(Math.min(100, Math.max(0, score)) / 100);
+            return <span key={c}>{score != null && <i style={{ transform: `scale(${radius})` }} />}</span>;
+          })}
+          <small>{date(item).getDate()}<br />{date(item).toLocaleString('en-GB', { month: 'short' })}</small>
+        </button>;
+      })}
+    </div>
+    <div className="ah-legend">
+      <p>Bigger dots mean heavier days.</p>
+      <label>{entries.length - index} of {entries.length} <ChevronDown size={17} />
+        <select aria-label="Jump to a check-in" value={index} onChange={e => select(Number(e.target.value))}>
+          {entries.map((item, i) => <option key={i} value={i}>{day(item)} · {time(item)}</option>)}
+        </select>
+      </label>
+    </div>
+  </div>;
 }

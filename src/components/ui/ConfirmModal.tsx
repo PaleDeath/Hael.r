@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import Rosette from '../Rosette';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -23,23 +24,30 @@ export default function ConfirmModal({
   loading = false,
 }: ConfirmModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const id = useId();
   useEffect(() => {
     const el = dialog.current;
-    if (isOpen && !el?.open) el?.showModal();
+    if (isOpen && el && !el.open) {
+      el.showModal();
+      cancel.current?.focus({ preventScroll: true });
+    }
     if (!isOpen && el?.open) el.close();
   }, [isOpen]);
 
   return (
-    <dialog ref={dialog} className="pg-dialog" onClose={onClose} aria-labelledby="confirm-title">
-      <h2 id="confirm-title" className="pg-h2">
+    <dialog ref={dialog} className="pg-dialog" onClose={onClose} onCancel={e => { if (loading) e.preventDefault(); }}
+      aria-labelledby={id} aria-describedby={id + '-message'} aria-busy={loading}>
+      <div className="pg-dialog-mark"><Rosette petals={8} compact /></div>
+      <h2 id={id} className="pg-h2">
         {title}
       </h2>
-      <p className="pg-note">{message}</p>
+      <p className="pg-note" id={id + '-message'}>{message}</p>
       <div className="pg-actions">
         <button type="button" className="hp-button" onClick={onConfirm} disabled={loading}>
           {loading ? 'One moment' : confirmText}
         </button>
-        <button type="button" className="hp-link" onClick={onClose} disabled={loading}>
+        <button ref={cancel} type="button" className="hp-link" onClick={onClose} disabled={loading}>
           {cancelText}
         </button>
       </div>

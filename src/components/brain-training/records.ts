@@ -1,8 +1,18 @@
 import BrainTrainingService, { type GameSession, type UserProgress } from '../../services/brain-training.service';
 import { localSessionsToUserProgress, readLocalBrainSessions } from '../../services/brain-training-local.storage';
 import { ymd } from '../mental-health/mood/records';
+import { todaysThree } from './games';
 
 export const whenOf = (s: GameSession) => new Date(s.timestamp ?? s.completedAt ?? 0);
+
+/** A replay counts once. Only today's picks count towards the set. */
+export function dailySet(sessions: GameSession[], now = new Date()) {
+  const games = todaysThree(now);
+  const today = ymd(now);
+  const played = new Set(sessions.filter((s) => ymd(whenOf(s)) === today).map((s) => s.gameType));
+  const remaining = games.filter((g) => !played.has(g.id));
+  return { games, played, remaining, done: games.length - remaining.length };
+}
 
 /** What has been earned, worked out on the device. The ids match the ones the account keeps. */
 export function earned(sessions: GameSession[]): string[] {

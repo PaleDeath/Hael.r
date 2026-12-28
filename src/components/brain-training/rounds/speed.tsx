@@ -87,7 +87,9 @@ export function ReactionTime({ mark }: RoundProps) {
   const [state, setState] = useState<'wait' | 'go' | 'done'>('wait');
   const [text, setText] = useState('Wait for it.');
   const from = useRef(0);
+  const done = state === 'done';
   useEffect(() => {
+    if (done) return;
     let frame = 0;
     const t = window.setTimeout(() => {
       setState('go');
@@ -98,7 +100,7 @@ export function ReactionTime({ mark }: RoundProps) {
       window.clearTimeout(t);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [done]);
 
   const hit = () => {
     if (state === 'done') return;
@@ -107,11 +109,16 @@ export function ReactionTime({ mark }: RoundProps) {
       setText('Too soon.');
       return mark(false, { say: 'The dot had not come yet.' });
     }
-    const ms = performance.now() - from.current;
+    const ms = Math.max(0, performance.now() - from.current);
     setText(`${Math.round(ms)} ms`);
     mark(true, { ms, points: Math.max(5, Math.round((650 - ms) / 5)) });
   };
-  useKeys((key) => (key === ' ' || key === 'Enter') && hit());
+  useKeys((key, e) => {
+    if (key !== ' ' && key !== 'Enter') return;
+    if (e.target instanceof HTMLButtonElement && !e.target.matches('.bt-field')) return;
+    e.preventDefault();
+    hit();
+  });
 
   return (
     <button
@@ -119,8 +126,8 @@ export function ReactionTime({ mark }: RoundProps) {
       className="bt-field"
       data-state={state}
       // Down, not click: a click waits for the finger to lift.
-      onPointerDown={hit}
-      onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && e.preventDefault()}
+      onPointerDown={(e) => { if (e.isPrimary && e.button === 0) hit(); }}
+      onClick={(e) => { if (e.detail === 0) hit(); }}
     >
       <i aria-hidden />
       <span aria-live="assertive">{state === 'go' ? 'Now.' : text}</span>

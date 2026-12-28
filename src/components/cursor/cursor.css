@@ -1,0 +1,33 @@
+.hael-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  color: var(--ink);
+  visibility: hidden;
+}
+.hael-cursor[data-visible] { visibility: visible; }
+body[data-pointer], body[data-pointer] :is(a, button, summary, [role=button]) { cursor: none; }
+body[data-pointer] dialog[open] { cursor: auto; }
+body[data-pointer] dialog[open] :is(button, a) { cursor: pointer; }
+body:has(dialog[open]) .hael-cursor { visibility: hidden; }
+.hael-cursor span { position: absolute; inset: 0 auto auto 0; will-change: transform; }
+.hael-cursor span::before {
+  display: block;
+  content: '';
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.cursor-point::before { width: 5px; height: 5px; background: var(--copper); }
+.cursor-ring::before {
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  opacity: 0.46;
+  transition: width 0.28s, height 0.28s, opacity 0.2s, color 0.2s;
+}
+[data-hover] .cursor-ring::before { width: 39px; height: 39px; color: var(--copper); opacity: 0.66; }
+[data-near] .cursor-ring::before { width: 50px; height: 50px; opacity: 0.45; }
+[data-near][data-hover] .cursor-point::before { background: var(--paper); }

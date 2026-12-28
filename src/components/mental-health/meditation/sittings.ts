@@ -10,6 +10,7 @@ export interface Sitting {
   figure: Figure;
   type: CreateMeditationSessionData['type'];
   audio?: string;
+  timer?: 'quiet' | 'breath';
   /** Written guidance, for a sitting without a recording: [seconds, words] */
   lines?: [number, string][];
 }
@@ -18,7 +19,7 @@ export const SITTINGS: Sitting[] = [
   {
     id: 'breathing-1',
     name: 'Calm breathing',
-    about: 'For when your chest is tight. Nothing to do but follow the breath.',
+    about: 'Follow the rise and fall of your breath, one breath at a time.',
     minutes: 9,
     figure: 'ripples',
     type: 'breathing',
@@ -27,7 +28,7 @@ export const SITTINGS: Sitting[] = [
   {
     id: 'body-scan-1',
     name: 'Body scan',
-    about: 'Slowly, from one end of you to the other, letting go as you pass.',
+    about: 'Move your attention slowly through your body. Notice where you’re holding tension.',
     minutes: 10,
     figure: 'seated',
     type: 'body-scan',
@@ -36,7 +37,7 @@ export const SITTINGS: Sitting[] = [
   {
     id: 'sleep-1',
     name: 'Sleep',
-    about: 'For bed. It is fine if you never hear the end of it.',
+    about: 'Settle into bed and follow the voice for as long as you’re awake.',
     minutes: 11,
     figure: 'moon',
     type: 'custom',
@@ -72,7 +73,7 @@ export const SITTINGS: Sitting[] = [
   {
     id: 'loving-kindness-1',
     name: 'Loving-kindness',
-    about: 'A few kind sentences, for you first and then for others. Silent, to read.',
+    about: 'Read a few kind words for yourself, then for someone else. The words change as you sit.',
     minutes: 5,
     figure: 'heart',
     type: 'loving-kindness',
@@ -102,10 +103,22 @@ export const SITTINGS: Sitting[] = [
   {
     id: 'relaxation-1',
     name: 'Deep relaxation',
-    about: 'The long one. Lie down, and keep nineteen minutes free.',
+    about: 'Find a place to lie down and let each part of your body rest in turn.',
     minutes: 19,
     figure: 'waves',
     type: 'custom',
     audio: '/meditations/Deep Relaxation.mp3',
   },
 ];
+
+export function quietTimer(minutes: number, cues: boolean): Sitting {
+  return {
+    id: cues ? 'breath-timer-1' : 'quiet-timer-1',
+    name: cues ? 'Follow your breath' : 'Quiet timer',
+    about: cues ? 'Follow the words at your own pace.' : 'Sit in silence. The timer ends quietly.',
+    type: cues ? 'breathing' : 'custom',
+    timer: cues ? 'breath' : 'quiet',
+    figure: cues ? 'ripples' : 'hourglass',
+    minutes,
+  };
+}

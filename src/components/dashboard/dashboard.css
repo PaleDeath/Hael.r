@@ -1,0 +1,69 @@
+.pg .pg-main:has(> .db) { padding-block: clamp(7.5rem, 14svh, 11rem) 3rem; }
+.db h1 { font-weight: 205; font-size: clamp(3.25rem, 6.5vw, 6.4rem); }
+.db h1 span, .db-week button:not(:disabled):hover, .db-rows svg, .db .hp-link { color: var(--copper); }
+.db .hp-part { margin-bottom: 1rem; }
+.db > .pg-note, .db-week { margin-top: clamp(1.65rem, 4svh, 3.25rem); }
+.db-week, .db-heading, .db-rows a, .db-foot { display: flex; align-items: center; }
+.db-week { padding-top: 1rem; border-top: 1px solid var(--line); }
+.db-week h2, .db-heading h2 { margin-right: auto; font-size: clamp(1.05rem, 1.48vw, 1.45rem); letter-spacing: -0.03em; }
+.db-week button {
+  flex: 0 0 44px; height: 44px; border-radius: 50%; margin-left: 0.4rem;
+  display: grid; place-items: center; border: 1px solid var(--line);
+}
+.db-week button:disabled { opacity: 0.34; }
+.db-week svg { width: 20px; stroke-width: 1.4; }
+.db-calendar { display: grid; grid-template-columns: repeat(7, 1fr); margin: 1rem 0 1.55rem; }
+.db-calendar button {
+  display: grid; justify-items: center; gap: 0.45rem;
+  font-size: 0.84rem; color: var(--soft); padding-block: 0.25rem;
+}
+.db-calendar time {
+  display: grid; place-items: center; width: clamp(2.2rem, 3.3vw, 3.45rem); aspect-ratio: 1;
+  font-size: clamp(1.15rem, 1.64vw, 1.7rem); color: var(--ink); letter-spacing: -0.038em;
+  border-radius: 50%; border: 1px solid transparent; transition: background-color 0.25s, border-color 0.25s;
+}
+.db-calendar i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.db-calendar i[data-active] { background: var(--copper); }
+.db-calendar button:is(:hover, :focus-visible, [aria-current]) time { border-color: var(--copper); color: var(--copper); }
+.db-calendar [aria-pressed=true] time { background: var(--copper); color: var(--paper) !important; }
+.db-heading { gap: 0.8rem; min-height: 44px; font-size: 0.9rem; margin-bottom: 0.3rem; }
+.db-heading > span, .db-rows a > span:nth-last-child(2) { color: var(--soft); }
+.db-rows a { display: grid; grid-template-columns: 1fr auto minmax(8rem, auto) auto; gap: 0.85rem; min-height: clamp(4rem, 8svh, 6.25rem); }
+.db-rows a > span:nth-last-child(2) { grid-column: 3; text-align: right; }
+.db-rows a:is(:hover, :focus-visible) .pg-row-name { color: var(--copper); }
+.db-rows a svg { transition: translate 0.32s; }
+.db-rows a:hover svg { translate: 3px -3px; }
+.db-marks { display: flex; align-items: center; gap: clamp(4px, 0.55vw, 0.65rem); }
+.db-marks i { display: block; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--line); }
+.db-marks i[data-on] { background: var(--copper); border-color: var(--copper); }
+.db-foot { justify-content: space-between; margin-top: 1.3rem; gap: 1rem; }
+.db-foot .pg-note, .db-foot .hp-link { font-size: 0.89rem; }
+.db-foot .hp-link { flex: none; }
+@media (max-width: 1150px) {
+  .db-rows a { gap: 0.5rem; grid-template-columns: 1fr auto minmax(6.5rem, auto) auto; font-size: 0.92rem; }
+  .db-marks { gap: 4px; }
+  .db-marks i { width: 6px; height: 6px; }
+}
+@media (max-width: 899px) {
+  .pg[data-art=short] .pg-main:has(> .db) { padding-top: max(31svh, 152px); }
+  .pg[data-width=half] .pg-main > .db { max-width: 36rem; margin-inline: auto; }
+  .db h1 { font-size: clamp(2.9rem, 13.2vw, 4.85rem); }
+  .db .hp-part { margin-bottom: 0.75rem; }
+  .db-week { margin-top: 1.25rem; padding-top: 0.7rem; }
+  .db-calendar { margin-block: 0.6rem 1rem; }
+  .db-week button { margin-left: 0; border: none; }
+  .db-heading { font-size: 0.8rem; }
+  .db-rows a { min-height: 60px; }
+  .site-nav:has(+ .pg .db) .site-menu { position: absolute; }
+}
+@media (max-width: 420px), (min-width: 900px) and (max-width: 956px) {
+  .db-rows a { gap: 0.38rem; grid-template-columns: 1fr auto minmax(6rem, auto) auto; font-size: 0.84rem; }
+  .db-rows .pg-row-name { font-size: 1.14rem; }
+  .db-marks { gap: 3px; }
+  .db-marks i { width: 5px; height: 5px; }
+}
+@media (max-width: 355px) {
+  .db-rows a { grid-template-columns: 1fr auto auto auto; }
+  .db-marks { display: none; }
+  .db-heading > span { max-width: 8em; text-align: right; }
+}

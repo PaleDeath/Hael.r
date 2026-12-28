@@ -1,69 +1,92 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { WEATHER, weatherAt } from '../../../utils/weather';
-import { dayOf, daysBetween, type Mood } from './records';
+import { DayNotes } from './MoodDetails';
+import { dayOf, daysBetween, pattern, ymd, type Mood } from './records';
 
-const DAYS = 35;
-const [W, H, PAD] = [700, 250, 16];
+const dateText = (date: string) => dayOf(date)!.toLocaleDateString('en-GB', {
+  weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+});
+const y = (mood: number) => 100 - ((mood - 1) / 9) * 100;
 
-const x = (daysAgo: number) => W - PAD - (daysAgo / (DAYS - 1)) * (W - PAD * 2);
-const y = (mood: number) => H - PAD - ((mood - 1) / 9) * (H - PAD * 2);
+interface Props {
+  entries: Mood[];
+  day: Mood;
+  onChoose: (entry: Mood) => void;
+}
 
-/** One dot a day, clearer days higher up. Choosing a dot reads that day back. */
-export default function MoodLine({ entries }: { entries: Mood[] }) {
+/** One column per calendar day. The arrows also reach entries outside the current window. */
+export default function MoodLine({ entries, day, onChoose }: Props) {
   const now = new Date();
-  const seen = entries
-    .map((e) => ({ e, ago: daysBetween(dayOf(e.date)!, now) }))
-    .filter(({ ago }) => ago >= 0 && ago < DAYS)
-    .reverse();
-  const [chosen, setChosen] = useState<string | null>(null);
-  const day = seen.find(({ e }) => e.id === chosen)?.e ?? seen[seen.length - 1]?.e;
-  if (!day) return <p className="pg-note">Nothing in this stretch. Today would be a good first dot.</p>;
-
-  // Lines join days up to three apart. A longer gap is left open.
-  const path = seen
-    .map(({ e, ago }, i) => `${i && seen[i - 1].ago - ago <= 3 ? 'L' : 'M'}${x(ago).toFixed(1)} ${y(e.mood).toFixed(1)}`)
-    .join('');
-
-  const details = [
-    day.energy ? `Energy ${day.energy} of 10` : '',
-    day.sleep ? `${day.sleep} hours of sleep` : '',
-    [...day.activities, ...day.tags].join(', '),
-  ].filter(Boolean);
+  const [span, setSpan] = useState(7);
+  const currentDot = useRef<HTMLButtonElement>(null);
+  const index = entries.indexOf(day);
+  const offset = Math.floor(daysBetween(dayOf(day.date)!, now) / span) * span;
+  const dates = Array.from({ length: span }, (_, i) =>
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset - (span - 1) + i),
+  );
+  const byDate = new Map(entries.map((e) => [e.date, e]));
+  const days = dates.map((d) => byDate.get(ymd(d)));
+  const word = WEATHER[weatherAt(day.mood)].word;
+  const found = pattern(entries);
+  let last = -Infinity;
+  const path = days.map((entry, i) => {
+    if (!entry) return '';
+    const command = i - last <= 3 ? 'L' : 'M';
+    last = i;
+    return `${command}${((i + 0.5) / span) * 100} ${y(entry.mood)}`;
+  }).join('');
 
   return (
-    <div className="ml">
-      <div className="ml-chart">
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
-          {WEATHER.map((w) => (
-            <line key={w.word} x1={0} x2={W} y1={y(w.score)} y2={y(w.score)} className="ml-rule" />
-          ))}
-          <path d={path} className="ml-path" pathLength={1} />
-        </svg>
-        {seen.map(({ e, ago }) => (
-          <button
-            key={e.id}
-            type="button"
-            className="ml-dot"
-            aria-pressed={e.id === day.id}
-            aria-label={`${dayOf(e.date)!.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}: ${WEATHER[weatherAt(e.mood)].word}`}
-            style={{ left: `${(x(ago) / W) * 100}%`, top: `${(y(e.mood) / H) * 100}%` }}
-            onClick={() => setChosen(e.id)}
-            onMouseEnter={() => setChosen(e.id)}
-          />
+    <section className="ml">
+      <div className="ml-head">
+        <div aria-live="polite" aria-atomic="true">
+          <time className="hp-part" dateTime={day.date}>{dateText(day.date)}</time>
+          <h1 className="pg-title">{word}<span>.</span></h1>
+        </div>
+        <div className="ml-skip">
+          <button type="button" aria-label="Previous entry" disabled={index === entries.length - 1}
+            onClick={() => onChoose(entries[index + 1])}><ArrowLeft size={23} strokeWidth={1.4} /></button>
+          <button type="button" aria-label="Next entry" disabled={!index}
+            onClick={() => onChoose(entries[index - 1])}><ArrowRight size={23} strokeWidth={1.4} /></button>
+        </div>
+      </div>
+      <div className="ml-range">
+        <p>{entries.length === 1 ? '1 day logged' : `${entries.length} days logged`}</p>
+        {[7, 35].map((n) => (
+          <button key={n} type="button" aria-pressed={span === n} onClick={() => setSpan(n)}>
+            {n === 7 ? 'Week' : '5 weeks'}
+          </button>
         ))}
       </div>
-      <p className="ml-axis" aria-hidden>
-        <span>Five weeks ago</span>
-        <span>Today</span>
-      </p>
-      <div className="ml-day" aria-live="polite">
-        <p>
-          <b>{WEATHER[weatherAt(day.mood)].word}</b>{' '}
-          {dayOf(day.date)!.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-        </p>
-        {details.length > 0 && <p className="pg-note">{details.join(' · ')}</p>}
-        {day.notes && <p className="ml-note">{day.notes}</p>}
+      <div className="ml-chart" data-dense={span === 35 || undefined} role="group" aria-label="Mood by day, clearer days higher up">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          {WEATHER.map((w) => <line key={w.word} x1="0" x2="100" y1={y(w.score)} y2={y(w.score)} />)}
+          <path d={path} />
+        </svg>
+        {days.map((entry, i) => !entry ? <span key={i} /> : (
+          <button key={i} type="button" className="ml-dot" aria-pressed={entry === day}
+            ref={entry === day ? currentDot : null} tabIndex={entry === day ? 0 : -1}
+            aria-label={`${dateText(entry.date)}, ${WEATHER[weatherAt(entry.mood)].word}`}
+            aria-keyshortcuts="ArrowLeft ArrowRight"
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+              event.preventDefault();
+              const next = entries[index + (event.key === 'ArrowLeft' ? 1 : -1)];
+              if (!next) return;
+              onChoose(next);
+              requestAnimationFrame(() => currentDot.current?.focus({ preventScroll: true }));
+            }}
+            onClick={() => onChoose(entry)} style={{ '--level': `${y(entry.mood)}%` } as React.CSSProperties} />
+        ))}
       </div>
-    </div>
+      <div className="ml-axis" aria-hidden>
+        {span === 7 ? dates.map((d) => <span key={ymd(d)}>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</span>)
+          : [dates[0], dates[span - 1]].map((d) => <span key={ymd(d)}>{d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>)}
+      </div>
+      <DayNotes day={day} />
+      {entries.length === 1 && <p className="pg-note ml-first">Your first day is here. A dot appears each day you log a mood.</p>}
+      {found && <p className="mo-found">{found}</p>}
+    </section>
   );
 }

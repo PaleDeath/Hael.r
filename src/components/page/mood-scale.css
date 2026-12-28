@@ -1,0 +1,65 @@
+.mood-scale {
+  position: relative;
+  display: grid;
+  width: min(100%, 33rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-block: 0.3rem;
+}
+.mood-scale::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% + 4px) 10% auto;
+  border-top: 1px solid var(--line);
+}
+.mood-scale span {
+  display: grid;
+  gap: 0.95rem;
+  justify-items: center;
+  font-size: clamp(0.75rem, 1.1vw, 0.9rem);
+  font-weight: 420;
+  line-height: 18px;
+  color: var(--soft);
+  transition: color 200ms;
+}
+.mood-scale svg {
+  width: 26px;
+  height: 26px;
+  transition: translate 300ms;
+}
+.mood-scale i {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  transition: scale 300ms;
+}
+.mood-scale [data-selected] {
+  color: var(--copper);
+  font-weight: 550;
+}
+.mood-scale [data-selected] svg { translate: 0 -4px; }
+.mood-scale [data-selected] i { scale: 2.3; }
+.mood-scale:has(:focus-visible) {
+  outline: 2px solid var(--copper);
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+.mood-scale input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.mood-scale input:active { cursor: grabbing; }
+/* Matching the thumb to a column keeps both endpoints centred on their icons. */
+.mood-scale input::-webkit-slider-thumb { appearance: none; width: 20%; height: 44px; }
+.mood-scale input::-moz-range-thumb { width: 20%; height: 44px; border: 0; }
+@media (max-width: 365px) {
+  .mood-scale span { font-size: 0.7rem; }
+}

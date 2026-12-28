@@ -1,4 +1,12 @@
-import { buildShapes, KIND, lerp, onSphere, random, readBrain, shadeOf, type Put, type Shape, type V3 } from '../home/shapes';
+import { isWeather, weatherPoints, type WeatherFigure } from './weatherScene';
+import { bloom, hourglass } from './meditationScene';
+import { puzzle } from './trainingScene';
+import { communityShapes } from './communityScene';
+import { accountShapes } from './accountScene';
+import { canopy } from './canopy';
+import { orrery } from './orrery';
+import { compass } from './compass';
+import { buildShapes, KIND, lerp, onSphere, random, readBrain, shadeOf, type Brain, type Put, type Shape, type V3 } from '../home/shapes';
 
 /** Dots on every page after the first one. */
 export const COUNT = 15000;
@@ -35,7 +43,6 @@ const CLOUD: Puff[] = [
   [-0.34, -0.1, 0.12, 0.24],
   [0.4, -0.12, 0.12, 0.23],
 ];
-const BANK: Puff[] = CLOUD.map(([x, y, z, s]) => [x * 1.25, y * 0.55, z, s * 0.74]);
 
 /** The outside of a heap of balls: points buried in a neighbour are thrown back. */
 function puff(cloud: Puff[], move: V3, r: () => number): [V3, number] {
@@ -76,12 +83,6 @@ const sea = (put: Put, y: number, r: () => number) => {
   put([x, y - Math.pow(line / 16, 1.35) * 0.62 + swell, line * 0.03], 0.35 + line * 0.03);
 };
 
-const BOLT: V3[] = [
-  [0.12, -0.2, 0.3],
-  [-0.06, -0.55, 0.3],
-  [0.09, -0.55, 0.3],
-  [-0.1, -1, 0.3],
-];
 
 const STARS = [
   [0.34, 0.12, 0.05],
@@ -208,7 +209,12 @@ const FIGURES = {
     put(at([0, 0, 0], n, 0.78), shadeOf(n), ACCENT);
   },
   tree: home.assessment,
-  ripples: home.meditation,
+  canopy,
+  orrery,
+  compass,
+  ripples: bloom,
+  hourglass,
+  puzzle,
   hills: (put, _i, _u, r) => {
     for (;;) {
       const x = (r() - 0.5) * 2.1;
@@ -242,6 +248,8 @@ const FIGURES = {
     put([cx + x, cy + y, lift], lit ? 0.65 : 0.14, lit ? ACCENT : KIND.plain);
   },
   crowd: home.community,
+  ...communityShapes,
+  ...accountShapes,
 
   // A knot of worry, with one loose end to pull.
   knot: (put, _i, _u, r) => {
@@ -308,46 +316,6 @@ const FIGURES = {
     person(put, k < 0.52 ? -0.56 : 0.56, k < 0.52 ? 1 : -1, k < 0.52 ? KIND.plain : ACCENT, r);
   },
 
-  stormy: (put, _i, _u, r) => {
-    const k = r();
-    if (k < 0.56) {
-      const [p, s] = puff(CLOUD, [0, 0.3, 0], r);
-      return put([p[0] * 1.12, p[1], p[2]], Math.min(0.99, s * 0.5 + 0.5));
-    }
-    if (k < 0.9) return rain(put, r, 0.42, 80, 0.8);
-    const s = Math.floor(r() * 3);
-    const t = r();
-    const [a, b] = [BOLT[s], BOLT[s + 1]];
-    put([lerp(a[0], b[0], t) + (r() - 0.5) * 0.045, lerp(a[1], b[1], t) + 0.05, 0.3], 0.95, ACCENT);
-  },
-  heavy: (put, _i, _u, r) => {
-    if (r() < 0.68) {
-      const [p, s] = puff(CLOUD, [0, 0.3, 0], r);
-      return put(p, Math.min(0.99, s * 0.65 + 0.32));
-    }
-    rain(put, r, 0.05, 58, 0.55);
-  },
-  grey: (put, _i, _u, r) => {
-    const [p, s] = r() < 0.55 ? puff(BANK, [-0.12, 0.34, 0], r) : puff(BANK, [0.18, -0.3, 0.2], r);
-    put(p, s * 0.72 + 0.12);
-  },
-  clearing: (put, _i, _u, r) => {
-    // The sun is behind: what the cloud covers is not drawn.
-    if (r() < 0.36) {
-      const visible: Put = (p, shade, kind) => {
-        if (CLOUD.some(([x, y, , s]) => Math.hypot(p[0] - x + 0.16, p[1] - y + 0.24) < s)) again = true;
-        else put(p, shade, kind);
-      };
-      let again = true;
-      while (again) {
-        again = false;
-        sun(visible, [0.36, 0.42, 0], 0.38, r);
-      }
-      return;
-    }
-    const [p, s] = puff(CLOUD, [-0.16, -0.24, 0], r);
-    put(p, s * 0.7 + 0.05);
-  },
   clear: (put, _i, _u, r) => {
     if (r() < 0.55) return sun(put, [0, 0.32, 0], 0.5, r);
     sea(put, -0.42, r);
@@ -492,13 +460,15 @@ const FIGURES = {
   },
 } satisfies Record<string, Shape>;
 
-export type Figure = keyof typeof FIGURES | 'brain';
+export type Figure = keyof typeof FIGURES | 'brain' | WeatherFigure;
 
 /** Tilt and turn each figure is seen from. */
 const VIEW: Partial<Record<Figure, [rx: number, ry: number]>> = {
   tree: [0.08, 0.25],
+  orrery: [0.62, -0.53],
   hills: [0, 0.12],
-  ripples: [0.95, 0],
+  hourglass: [0.17, 0.06],
+  puzzle: [0.46, -0.69],
   tiles: [-0.62, 0.42],
   crowd: [0.1, 0.2],
   lotus: [0.42, 0.2],
@@ -539,28 +509,37 @@ function sweep(points: Float32Array, figure: Figure): Float32Array {
 
 const made = new Map<Figure, Float32Array | Promise<Float32Array>>();
 
+/** The cover already holds the full drawing. Reuse its evenly spread first COUNT points. */
+export function brainPoints({ position, surface }: Brain): Float32Array {
+  const known = made.get('brain');
+  if (known instanceof Float32Array) return known;
+  const own = new Float32Array(COUNT * 4);
+  for (let i = 0; i < COUNT; i++) {
+    const n: V3 = [surface[i * 4], surface[i * 4 + 1], surface[i * 4 + 2]];
+    const shade = Math.min(0.97, shadeOf(n) * 0.7 + (1 - surface[i * 4 + 3]) * 0.4);
+    own.set([position[i * 3], position[i * 3 + 1], position[i * 3 + 2], Math.max(0, shade)], i * 4);
+  }
+  const points = sweep(own, 'brain');
+  made.set('brain', points);
+  return points;
+}
+
 /** xyz + (1 for copper, 0 for ink) + shade, four numbers a dot. Drawn once, then remembered. */
 export function figurePoints(figure: Figure): Float32Array | Promise<Float32Array> {
   const known = made.get(figure);
   if (known) return known;
-  const own = new Float32Array(COUNT * 4);
+  if (isWeather(figure)) {
+    const points = weatherPoints(figure, COUNT);
+    made.set(figure, points);
+    return points;
+  }
   if (figure === 'brain') {
     const wait = fetch('/brain.bin')
       .then((res) => {
         if (!res.ok) throw new Error(`brain.bin: ${res.status}`);
         return res.arrayBuffer();
       })
-      .then((buf) => {
-        const { position, surface } = readBrain(buf, COUNT);
-        for (let i = 0; i < COUNT; i++) {
-          const n: V3 = [surface[i * 4], surface[i * 4 + 1], surface[i * 4 + 2]];
-          const shade = Math.min(0.97, shadeOf(n) * 0.7 + (1 - surface[i * 4 + 3]) * 0.4);
-          own.set([position[i * 3], position[i * 3 + 1], position[i * 3 + 2], Math.max(0, shade)], i * 4);
-        }
-        const points = sweep(own, 'brain');
-        made.set('brain', points);
-        return points;
-      })
+      .then((buf) => brainPoints(readBrain(buf, COUNT)))
       .catch((err) => {
         made.delete('brain');
         throw err;
@@ -568,6 +547,7 @@ export function figurePoints(figure: Figure): Float32Array | Promise<Float32Arra
     made.set('brain', wait);
     return wait;
   }
+  const own = new Float32Array(COUNT * 4);
   const r = random(figure.length * 31 + figure.charCodeAt(0));
   let o = 0;
   const put: Put = (p, shade = 0, kind = 0) => {

@@ -10,6 +10,15 @@ export interface Mood extends MoodEntry {
 export type Extras = Pick<MoodEntry, 'energy' | 'sleep' | 'activities' | 'notes' | 'tags'>;
 export const NO_EXTRAS: Extras = { energy: 0, sleep: 0, activities: [], notes: '', tags: [] };
 
+/** Pick only the editable details. Early entries may not have every field. */
+export function detailsOf({ energy = 0, sleep = 0, activities = [], notes = '', tags = [] }: Partial<Extras>): Extras {
+  return { energy, sleep, activities, notes, tags };
+}
+
+export function hasDetails(day: Extras) {
+  return !!(day.notes.trim() || day.energy || day.sleep || day.activities.length || day.tags.length);
+}
+
 export const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -18,11 +27,12 @@ const localOrder = () =>
   new Intl.DateTimeFormat().formatToParts(new Date(2024, 0, 2)).flatMap((p) => (p.type === 'literal' ? [] : [p.type]));
 
 /** Older entries were saved the way the browser writes dates, which the Date parser misreads in most countries. */
-export function dayOf(saved: string, order = localOrder()): Date | null {
+export function dayOf(saved: string, order?: string[]): Date | null {
   const iso = /^(\d{4})-(\d{2})-(\d{2})(T)?/.exec(saved);
   if (iso) return iso[4] ? new Date(saved) : new Date(+iso[1], +iso[2] - 1, +iso[3]);
   const n = saved.match(/\d+/g)?.map(Number);
   if (!n || n.length < 3) return null;
+  order ??= localOrder();
   const part = (name: string) => n[(order as string[]).indexOf(name)];
   const d = new Date(part('year'), part('month') - 1, part('day'));
   return Number.isNaN(d.getTime()) ? null : d;
@@ -59,29 +69,29 @@ function tidy(all: Mood[]): Mood[] {
   return all.sort((a, b) => b.date.localeCompare(a.date)).filter((e) => !seen.has(e.date) && seen.add(e.date));
 }
 
-export async function loadMoods(signedIn: boolean): Promise<Mood[]> {
+export async function readMoodLog(signedIn: boolean) {
   const local = readLocal();
-  if (!signedIn) return tidy(local);
+  if (!signedIn) return { entries: tidy(local), failed: false };
   const res = await moodService.getUserMoodEntries(120);
   const cloud: Mood[] = (res.success && 'moodEntries' in res && res.moodEntries ? res.moodEntries : []).map((e) => ({
     id: e.id!,
     date: ymd(e.date),
     mood: e.mood,
-    energy: e.energy,
-    sleep: e.sleep,
-    activities: e.activities,
-    notes: e.notes,
-    tags: e.tags,
+    ...detailsOf(e),
     cloud: true,
   }));
-  return tidy([...cloud, ...local]);
+  return { entries: tidy([...cloud, ...local]), failed: !res.success };
+}
+
+export async function loadMoods(signedIn: boolean): Promise<Mood[]> {
+  return (await readMoodLog(signedIn)).entries;
 }
 
 /** Adds today, or changes it. Returns null when nothing could be kept anywhere. */
 export async function saveMood(mood: number, extras: Extras, today: Mood | undefined, signedIn: boolean): Promise<Mood | null> {
   const data = {
     mood,
-    ...extras,
+    ...detailsOf(extras),
     activities: extras.activities as MoodActivity[],
     tags: extras.tags as MoodTag[],
   };

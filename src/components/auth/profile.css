@@ -1,0 +1,46 @@
+.au.profile .pg-title { margin-top: 0; font-size: clamp(3rem, 6.3vw, 6.2rem); }
+.profile-identity, .profile-list > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding-block: 1.25rem;
+}
+.profile-identity { margin-top: 1.5rem; flex-wrap: wrap; }
+.profile-identity > div { min-width: 0; flex: 1 1 14rem; overflow-wrap: anywhere; }
+.profile-identity h2 { font-size: clamp(1.65rem, 2.55vw, 2.6rem); font-weight: 290; letter-spacing: -0.04em; line-height: 1.2; }
+.profile-identity .pg-note { margin-top: 0.3rem; }
+.profile-identity .profile-edit, .profile-saved, .profile-list .profile-switch {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  min-height: 44px; color: var(--copper); font-weight: 450;
+}
+.profile-list { margin-top: 1.3rem; border-bottom: 1px solid var(--line); }
+.profile-list > * { border-top: 1px solid var(--line); }
+.profile-list h2, .profile-list > a { font-size: 1.22rem; font-weight: 380; letter-spacing: -0.02em; }
+.profile-list .pg-note { margin-top: 0.2rem; font-size: 0.94rem; }
+.profile-list :is(button, a) { flex-shrink: 0; }
+.profile-list > a:hover, .profile-list > a:focus-visible, .profile-list > a svg { color: var(--copper); }
+.profile-switch i { width: 48px; height: 26px; border-radius: 26px; padding: 4px; border: 1px solid var(--line); }
+.profile-switch i::after {
+  display: block; content: ''; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--soft); transition: transform 0.28s;
+}
+.profile-switch[aria-checked=true] i { background: var(--copper); border-color: var(--copper); }
+.profile-switch[aria-checked=true] i::after { transform: translateX(22px); background: var(--paper); }
+.profile .au-form .pg-actions { margin-top: 0.25rem; }
+.profile .profile-out { margin-top: 1.25rem; }
+@media (max-width: 899px) {
+  .au.profile .pg-title { font-size: clamp(2.7rem, 13vw, 5rem); }
+  .profile-identity { margin-top: 0.5rem; }
+  .profile-list { margin-top: 0.5rem; }
+  .profile-list > * { padding-block: 1rem; }
+  .profile .hp-part { margin-bottom: 0.7rem; }
+  .site-nav:has(+ .pg .profile) .site-menu { position: absolute; }
+}
+@media (max-width: 440px) {
+  .profile-identity > div { flex-basis: 9rem; }
+  .profile .pg-note { font-size: 0.88rem; }
+  .profile-list > div { flex-wrap: wrap; }
+  .profile-list > div > div { flex: 1 1 8.5rem; }
+  .profile-list :is(a.hp-link, .profile-switch), .profile .profile-edit { font-size: 0.9rem; }
+}

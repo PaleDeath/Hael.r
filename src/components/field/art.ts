@@ -18,6 +18,15 @@ export interface Art {
   pinned: boolean;
   /** Phones: a smaller figure, for pages where the words need the room */
   short: boolean;
+  /** Keep the question and its choices together on short screens. */
+  checkIn: boolean;
+  /** The first question can pick up the brain from the home page. */
+  fromBrain: boolean;
+  /** Keep the meditation player in step with its audio or silent clock. */
+  meditation: boolean;
+  training: boolean;
+  playing: boolean;
+  progress: number;
 }
 
 const REST: Art = {
@@ -31,14 +40,26 @@ const REST: Art = {
   night: false,
   pinned: false,
   short: false,
+  checkIn: false,
+  fromBrain: false,
+  meditation: false,
+  training: false,
+  playing: true,
+  progress: 0,
 };
 
 /** Written by the pages, read by the field each frame. It outlives them, so dots carry over between pages. */
 export const art: Art = { ...REST };
 
-export function useArt(next: Partial<Art>) {
-  const key = JSON.stringify(next);
+export function pulseArt() {
+  window.dispatchEvent(new Event('haelr-art-pulse'));
+}
+
+export function useArt(next: Partial<Art> | null) {
+  const key = next && JSON.stringify(next);
   useEffect(() => {
+    // A nested view, such as the completed check-in, can take over the field.
+    if (!key) return;
     Object.assign(art, REST, JSON.parse(key));
     window.dispatchEvent(new Event('haelr-art'));
     const root = document.documentElement;

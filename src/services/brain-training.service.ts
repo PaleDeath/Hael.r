@@ -257,6 +257,11 @@ class BrainTrainingService {
     };
   }
 
+  /** Read only. A visit to the dashboard must not rebuild progress or sync guest games. */
+  recentSessions(): Promise<GameSession[]> {
+    return this.fetchUserSessions(this.getCurrentUserId());
+  }
+
   private async fetchUserSessions(userId: string): Promise<GameSession[]> {
     const snapshot = await getDocs(
       query(

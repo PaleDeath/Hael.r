@@ -125,7 +125,7 @@ class FirebaseAssessmentService {
   }
 
   // Get user assessments with pagination
-  async getUserAssessments(page: number = 1, pageLimit: number = 10) {
+  async getUserAssessments(page: number = 1, pageLimit: number = 10, includeTotal = true) {
     try {
       const user = firebaseAuthService.user;
       if (!user) {
@@ -169,6 +169,10 @@ class FirebaseAssessmentService {
         createdAt: doc.data().createdAt.toDate(),
         updatedAt: doc.data().updatedAt.toDate()
       })) as IAssessment[];
+
+      // History and the dashboard need one page. Avoid downloading the entire
+      // collection again solely to count the user's other records.
+      if (!includeTotal) return { success: true, assessments };
 
       // Get total count for pagination
       const totalQuery = query(
@@ -407,4 +411,4 @@ class FirebaseAssessmentService {
   }
 }
 
-export default new FirebaseAssessmentService(); 
+export default new FirebaseAssessmentService();

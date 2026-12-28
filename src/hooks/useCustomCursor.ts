@@ -1,20 +1,17 @@
 import { useEffect, useState } from 'react';
 
-export type CursorVariant = 'default' | 'pointer' | 'text';
+export type CursorVariant = 'default' | 'pointer' | 'native';
 
 function resolveVariant(target: EventTarget | null): CursorVariant {
   if (!(target instanceof Element)) return 'default';
+  if (target.closest('dialog, input, textarea, select, [contenteditable=true], [role=slider], .hp-turn')) return 'native';
 
   if (
     target.closest(
-      'a, button, [role="button"], [data-cursor="pointer"], input[type="button"], input[type="submit"]'
+      'a, button:not(:disabled), summary, [role="button"], [data-cursor="pointer"]'
     )
   ) {
     return 'pointer';
-  }
-
-  if (target.closest('p, span, h1, h2, h3, h4, h5, h6, label')) {
-    return 'text';
   }
 
   return 'default';

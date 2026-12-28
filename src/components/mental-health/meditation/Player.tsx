@@ -1,218 +1,221 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, X } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { prefersReducedMotion } from '../../../utils/motion';
 import { art, useArt } from '../../field/art';
 import { COUNTS_FROM } from './records';
-import type { Sitting } from './sittings';
+import { quietTimer, type Sitting } from './sittings';
+import { usePlayback } from './usePlayback';
+import './player.css';
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const ticks = Array.from({ length: 60 }, (_, i) => (
+  <path key={i} d={i % 5 ? 'M0 -98v1.2' : 'M0 -98v3.2'} transform={`rotate(${i * 6})`} />
+));
 
-interface PlayerProps {
+interface Props {
   sitting: Sitting;
-  /** Called with the seconds really listened to, and whether it ran to the end. */
-  onLeave: (seconds: number, ended: boolean) => void;
+  onRecord: (seconds: number, completed: boolean) => void;
+  onLeave: () => void;
+  onSwitch: (sitting: Sitting) => void;
 }
 
-export default function Player({ sitting, onLeave }: PlayerProps) {
-  const audio = useRef<HTMLAudioElement>(null);
-  const silent = !sitting.audio;
-  const [playing, setPlaying] = useState(false);
-  const [at, setAt] = useState(0);
-  const [length, setLength] = useState(sitting.minutes * 60);
-  const [failed, setFailed] = useState(false);
-  const [ended, setEnded] = useState(false);
+export default function Player({ sitting, onLeave, onRecord, onSwitch }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const dial = useRef<HTMLDivElement>(null);
+  const calm = prefersReducedMotion();
+  const [frame, setFrame] = useState({ y: 0.16, scale: 0.44 });
+  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(1);
   const [idle, setIdle] = useState(false);
-  const listened = useRef(0);
-  const box = useRef<HTMLDivElement>(null);
+  const { audio, mediaEvents, at, duration, phase, toggle, seek, leave, listened } = usePlayback(sitting, onRecord);
+  const playing = phase === 'playing';
+  const ended = phase === 'ended';
+  const failed = phase === 'failed';
+  const progress = Math.min(1, at / duration);
+  const cues = sitting.timer === 'breath';
+  const cue = at % 10 < 4 ? 'Breathe in' : 'Breathe out';
+  const minutes = Math.round(listened / 60);
+  const line = sitting.lines?.filter(([from]) => from <= at).pop()?.[1];
+  const label = failed ? 'Try again' : ended ? 'Play again' : playing || phase === 'loading' ? 'Pause' : 'Play';
 
-  useArt({ figure: sitting.figure, x: 0, y: 0.3, scale: 0.92, night: true, pinned: true });
+  useArt({ ...frame, x: 0, figure: sitting.figure, pinned: true, night: true, meditation: true, progress: calm ? 0.4 : 0 });
 
-  // The whole screen is the player: nothing behind it can be reached.
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLButtonElement>('.mp-play')?.focus();
-    document.documentElement.style.overflow = 'hidden';
+  // Size the single shared drawing to the space between the header and the controls.
+  useLayoutEffect(() => {
+    const box = dialog.current!;
+    const orbit = dial.current!;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    box.showModal();
+    const measure = () => {
+      const { top, height } = orbit.getBoundingClientRect();
+      const screen = document.querySelector('.pf')?.clientHeight || window.innerHeight;
+      const fit = sitting.figure === 'ripples' || sitting.figure === 'waves' ? 0.675 : 0.77;
+      setFrame({ y: 1 - (top * 2 + height) / screen, scale: (height / screen) * fit });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    observer.observe(orbit);
+    observer.observe(orbit.parentElement!);
     return () => {
-      document.documentElement.style.overflow = '';
-      opener?.focus?.({ preventScroll: true });
+      observer.disconnect();
+      box.close();
+      root.style.overflow = overflow;
     };
-  }, []);
+  }, [sitting.figure]);
 
-  // The dots breathe while it plays: in for four and a half seconds, out for six and a half.
-  useEffect(() => {
-    if (!playing || prefersReducedMotion()) {
-      art.breath = 0;
-      return;
-    }
-    let frame = 0;
-    const start = performance.now();
-    const breathe = (now: number) => {
-      const t = ((now - start) / 1000) % 11;
-      const part = t < 4.5 ? t / 4.5 : 1 - (t - 4.5) / 6.5;
-      art.breath = part * part * (3 - 2 * part);
-      frame = requestAnimationFrame(breathe);
-    };
-    frame = requestAnimationFrame(breathe);
-    return () => {
-      cancelAnimationFrame(frame);
-      art.breath = 0;
-    };
-  }, [playing]);
-
-  const finish = useCallback(() => {
-    setPlaying(false);
-    setEnded(true);
-  }, []);
-
-  // One clock for both kinds. Only time that was really played counts, so skipping ahead adds nothing.
-  useEffect(() => {
-    if (!playing) return;
-    let last = performance.now();
-    const tick = window.setInterval(() => {
-      const now = performance.now();
-      const passed = (now - last) / 1000;
-      last = now;
-      if (silent) setAt((t) => Math.min(length, t + passed));
-      else if (audio.current) {
-        if (audio.current.paused || audio.current.readyState < 3) return;
-        setAt(audio.current.currentTime);
-      }
-      listened.current += passed;
-    }, 250);
-    return () => window.clearInterval(tick);
-  }, [playing, silent, length]);
+  // Completing, replaying or retrying replaces the control that held keyboard focus.
+  useLayoutEffect(() => {
+    dialog.current?.querySelector<HTMLButtonElement>('.mp-play')?.focus({ preventScroll: true });
+  }, [ended, failed]);
 
   useEffect(() => {
-    if (silent && playing && at >= length) finish();
-  }, [silent, playing, at, length, finish]);
+    // The same playhead controls the words and petals, including after a pause or seek.
+    const t = at % 10;
+    const b = t < 4 ? t / 4 : (10 - t) / 6;
+    art.playing = playing;
+    art.breath = calm ? 0 : b * b * (3 - 2 * b);
+    art.progress = calm ? 0.4 : progress;
+  }, [at, calm, playing, progress, frame]);
 
-  // The controls step back when nobody is touching anything.
   useEffect(() => {
-    if (!playing) return setIdle(false);
-    let timer = window.setTimeout(() => setIdle(true), 4000);
+    if (!playing || calm) return;
+    let timer: number;
     const wake = () => {
       setIdle(false);
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setIdle(true), 4000);
+      timer = window.setTimeout(() => setIdle(true), 5000);
     };
+    wake();
     const events = ['pointermove', 'pointerdown', 'keydown'] as const;
-    events.forEach((e) => window.addEventListener(e, wake));
+    events.forEach((name) => window.addEventListener(name, wake));
     return () => {
       window.clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, wake));
+      events.forEach((name) => window.removeEventListener(name, wake));
     };
-  }, [playing]);
+  }, [playing, calm]);
 
-  const toggle = async () => {
-    if (playing) {
-      audio.current?.pause();
-      return setPlaying(false);
-    }
-    if (ended) seek(0);
-    setEnded(false);
-    if (audio.current) {
-      try {
-        await audio.current.play();
-      } catch {
-        return setFailed(true);
-      }
-    }
-    setPlaying(true);
+  const close = () => {
+    leave();
+    onLeave();
   };
 
-  const seek = (to: number) => {
-    if (audio.current) audio.current.currentTime = to;
-    setAt(to);
-  };
-
-  const leave = () => {
-    audio.current?.pause();
-    onLeave(listened.current, ended);
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') leave();
-    if (e.key === ' ' && (e.target as HTMLElement).tagName !== 'BUTTON') {
-      e.preventDefault();
-      toggle();
-    }
-    if (e.key === 'Tab') {
-      const stops = [...box.current!.querySelectorAll<HTMLElement>('button, input')];
-      const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
-      if (document.activeElement === edge) {
-        e.preventDefault();
-        stops[e.shiftKey ? stops.length - 1 : 0].focus();
-      }
-    }
-  };
-
-  const line = sitting.lines?.filter(([from]) => from <= at).pop()?.[1];
-  const minutes = Math.round(listened.current / 60);
+  const skip = (seconds: number) => (
+    <button type="button" className="mp-skip" aria-label={seconds < 0 ? 'Back 15 seconds' : 'Forward 15 seconds'}
+      onClick={() => seek(at + seconds)}>
+      <RotateCcw size={30} strokeWidth={1.15} aria-hidden />
+      <span aria-hidden>15</span>
+    </button>
+  );
 
   return (
-    <div
-      ref={box}
-      className="hp mp"
-      role="dialog"
-      aria-modal="true"
-      aria-label={sitting.name}
-      data-idle={idle || undefined}
-      data-calm={prefersReducedMotion() || undefined}
-      onKeyDown={onKeyDown}
-    >
-      {sitting.audio && (
-        <audio
-          ref={audio}
-          src={encodeURI(sitting.audio)}
-          preload="metadata"
-          onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setLength(e.currentTarget.duration)}
-          onEnded={finish}
-          onPause={() => setPlaying(false)}
-          onError={() => setFailed(true)}
-        />
-      )}
-      <button type="button" className="mp-close" onClick={leave}>
-        <X size={20} strokeWidth={1.5} aria-hidden /> Leave
-      </button>
-
-      <div className="mp-foot">
-        <h1 className="pg-title-small">{ended ? 'That’s it.' : sitting.name}</h1>
-        <p className="mp-line" aria-live="polite">
-          <span key={line ?? String(ended)}>
-            {failed
-              ? 'The recording would not load. Check your connection, or try another one.'
-              : ended
-                ? listened.current >= COUNTS_FROM
-                  ? `${minutes === 1 ? 'One minute' : `${minutes} minutes`} you gave yourself. Take a moment before you get up.`
-                  : 'Take a moment before you get up.'
-                : silent && (playing || at > 0)
-                  ? line
-                  : sitting.about}
-          </span>
-        </p>
-        <div className="mp-controls">
-          <button type="button" className="mp-play" onClick={toggle} disabled={failed} aria-label={playing ? 'Pause' : ended ? 'Play again' : 'Play'}>
-            {playing ? <Pause size={24} strokeWidth={1.5} aria-hidden /> : ended ? <RotateCcw size={22} strokeWidth={1.5} aria-hidden /> : <Play size={24} strokeWidth={1.5} aria-hidden />}
-          </button>
-          <div className="mp-seek">
-            <input
-              className="pg-range"
-              type="range"
-              min={0}
-              max={Math.floor(length)}
-              value={Math.min(Math.floor(at), Math.floor(length))}
-              onChange={(e) => seek(Number(e.target.value))}
-              aria-label="Position"
-              aria-valuetext={`${clock(at)} of ${clock(length)}`}
-              style={{ '--at': `${(at / length) * 100}%` } as React.CSSProperties}
-            />
-            <p>
-              <span>{clock(at)}</span>
-              <span>{clock(length)}</span>
-            </p>
+    <dialog ref={dialog} className="hp mp" aria-label={sitting.name}
+      data-calm={calm || undefined} data-idle={(playing && idle) || undefined}
+      onCancel={(e) => { e.preventDefault(); close(); }}
+      onKeyDown={(e) => {
+        if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) {
+          e.preventDefault();
+          if (!e.repeat) toggle();
+        }
+      }}>
+      {sitting.audio && <audio ref={audio} src={encodeURI(sitting.audio)} {...mediaEvents} />}
+      <div className="mp-top">
+        <button type="button" className="mp-close" onClick={close}>
+          <X size={20} strokeWidth={1.5} aria-hidden /> {ended || failed ? 'Close' : 'End session'}
+        </button>
+        {sitting.audio && !failed ? (
+          <div className="mp-volume">
+            <button type="button" aria-label={muted || !volume ? 'Unmute' : 'Mute'} onClick={() => {
+              if (!audio.current) return;
+              if (!volume) {
+                audio.current.volume = 1;
+                setVolume(1);
+              }
+              audio.current.muted = !(muted || !volume);
+              setMuted(audio.current.muted);
+            }}>
+              {muted || !volume ? <VolumeX size={22} /> : <Volume2 size={22} />}
+            </button>
+            <input type="range" aria-label="Volume" className="pg-range" min={0} max={1} step={0.01}
+              value={muted ? 0 : volume} aria-valuetext={`${Math.round((muted ? 0 : volume) * 100)} percent`}
+              onChange={(e) => {
+                if (!audio.current) return;
+                audio.current.volume = e.target.valueAsNumber;
+                audio.current.muted = false;
+                setVolume(e.target.valueAsNumber);
+                setMuted(false);
+              }} />
           </div>
+        ) : <span>{sitting.audio ? 'Guided audio' : sitting.timer ? `${sitting.minutes} min` : sitting.name}</span>}
+      </div>
+
+      <div className="mp-stage">
+        <div className="mp-dial" ref={dial} aria-hidden>
+          <svg viewBox="-101 -101 202 202">
+            <circle r="100" />
+            <g>{ticks}</g>
+            <circle className="mp-elapsed" r="100" transform="rotate(-90)" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - progress} />
+            <circle className="mp-bead" r="1.55" cy="-100" transform={`rotate(${progress * 360})`} />
+          </svg>
         </div>
       </div>
-    </div>
+
+      <div className="mp-foot">
+        <div className="mp-caption" aria-live="polite">
+          {failed ? (
+            <h1>The recording couldn’t play.</h1>
+          ) : ended ? (
+            <h1>Session complete<span>.</span></h1>
+          ) : sitting.timer ? (
+            <h1 className={cues ? 'mp-cue' : undefined} key={cues ? cue : 'timer'}>{cues ? cue : sitting.name}<span>.</span></h1>
+          ) : line ? (
+            <h1 className="mp-line" key={line}>{line}</h1>
+          ) : <h1>{sitting.name}<span>.</span></h1>}
+        </div>
+        {failed || ended ? (
+          <div className="mp-finish">
+            <p>{failed ? 'Check your connection or sit in silence instead.' :
+              listened >= COUNTS_FROM ? `You sat for ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.` :
+                'Take a moment before you get up.'}</p>
+            <div>
+              <button className="mp-play hp-button" type="button" onClick={toggle}><RotateCcw size={17} /> {label}</button>
+              {failed ? (
+                <button className="hp-link" type="button" onClick={() => {
+                  leave();
+                  onSwitch(quietTimer(5, false));
+                }}>5 minutes of quiet</button>
+              ) : <button type="button" className="hp-link" onClick={close}>Done</button>}
+            </div>
+          </div>
+        ) : (
+          <>
+            {sitting.timer ? (
+              <p className="mp-time" role="timer">{clock(Math.ceil(duration - at))}</p>
+            ) : (
+              <div className="mp-seek">
+                <span>{clock(at)}</span>
+                <div>
+                  <i style={{ width: `${progress * 100}%` }} />
+                  <input type="range" className="pg-range" min={0} max={duration} step={1} value={at}
+                    onChange={(e) => seek(e.target.valueAsNumber)} aria-label="Position"
+                    aria-valuetext={`${clock(at)} of ${clock(duration)}`} />
+                </div>
+                <span>{clock(duration)}</span>
+              </div>
+            )}
+            <div className="mp-controls">
+              {!sitting.timer && skip(-15)}
+              <button type="button" className="mp-play" aria-label={label} onClick={toggle}>
+                {playing || phase === 'loading' ? <Pause size={24} fill="currentColor" /> : <Play size={23} fill="currentColor" />}
+              </button>
+              {!sitting.timer && skip(15)}
+            </div>
+            {phase === 'loading' && <span role="status" className="mp-loading">Loading…</span>}
+          </>
+        )}
+      </div>
+    </dialog>
   );
 }

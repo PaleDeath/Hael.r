@@ -16,7 +16,8 @@ export interface CheckIn {
 function readLocal(): CheckIn[] {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '[]') as CheckIn[];
-    return saved.filter((c) => c?.result?.categories && c.date).map((c) => ({ ...c, id: c.id ?? c.date }));
+    return saved.filter((c) => c?.result?.categories && Number.isFinite(Date.parse(c.date)))
+      .map((c) => ({ ...c, cloud: false, id: c.id ?? c.date }));
   } catch {
     return [];
   }
@@ -33,12 +34,14 @@ function writeLocal(all: CheckIn[]): boolean {
 
 const newestFirst = (a: CheckIn, b: CheckIn) => Date.parse(b.date) - Date.parse(a.date);
 
-/** Everything on this device plus, when signed in, everything in the account. Newest first. */
-export async function loadCheckIns(signedIn: boolean): Promise<CheckIn[]> {
+/** Device entries and up to 100 recent check-ins from the account. Newest first. */
+export async function readHistory(signedIn: boolean) {
   const local = readLocal();
-  if (!signedIn) return local.sort(newestFirst);
-  const res = await assessmentService.getUserAssessments(1, 100);
-  const cloud: CheckIn[] = (res.success && 'assessments' in res && res.assessments ? res.assessments : []).map((a) => ({
+  if (!signedIn) return { entries: local.sort(newestFirst), failed: false };
+  const res = await assessmentService.getUserAssessments(1, 100, false).catch(() => null);
+  if (!res?.success || !res.assessments) return { entries: local.sort(newestFirst), failed: true };
+  const usable = res.assessments.filter(a => a.id && a.categories && Number.isFinite(a.createdAt?.getTime()));
+  const cloud: CheckIn[] = usable.map((a) => ({
     id: a.id!,
     date: a.createdAt.toISOString(),
     result: {
@@ -50,7 +53,11 @@ export async function loadCheckIns(signedIn: boolean): Promise<CheckIn[]> {
     questionPath: a.questionPath,
     cloud: true,
   }));
-  return [...cloud, ...local].sort(newestFirst);
+  return { entries: [...cloud, ...local].sort(newestFirst), failed: usable.length !== res.assessments.length };
+}
+
+export async function loadCheckIns(signedIn: boolean): Promise<CheckIn[]> {
+  return (await readHistory(signedIn)).entries;
 }
 
 /** Says where it ended up, because people should know where their answers live. */

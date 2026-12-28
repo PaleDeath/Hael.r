@@ -1,5 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Choices, draw, int, shuffle, type RoundProps } from '../round';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Choices, draw, int, shuffle, useKeys, type RoundProps } from '../round';
+
+function useBoard(size: number, tap: (index: number) => void) {
+  const board = useRef<HTMLDivElement>(null);
+  useKeys((key, event) => {
+    if (size === 3 && /^[1-9]$/.test(key)) return tap(Number(key) - 1);
+    if (!key.startsWith('Arrow') || !board.current) return;
+    const cells = Array.from(board.current.querySelectorAll('button'));
+    const i = cells.findIndex((cell) => cell === document.activeElement);
+    event.preventDefault();
+    if (i < 0) return cells[0].focus();
+    const offsets: Record<string, number> = {
+      ArrowUp: -size, ArrowDown: size,
+      ArrowLeft: i % size ? -1 : 0, ArrowRight: (i + 1) % size ? 1 : 0,
+    };
+    cells[i + offsets[key]]?.focus();
+  });
+  return board;
+}
 
 const NOUNS = [
   'river', 'button', 'candle', 'ladder', 'pepper', 'violin', 'anchor', 'pillow', 'tunnel', 'marble', 'garlic', 'feather',
@@ -34,18 +52,20 @@ export function MemoryMatrix({ level, mark }: RoundProps) {
     if (next.length === count) mark(true);
   };
 
+  const board = useBoard(size, tap);
   return (
     <>
-      <p className="bt-ask">{showing ? `Remember these ${count}.` : `Tap the ${count} that were lit.`}</p>
-      <div className="bt-board" style={{ '--n': size } as React.CSSProperties} role="group" aria-label={`${size} by ${size} board`}>
+      <p className="bt-ask" aria-live="polite">{showing ? `Remember these ${count}.` : `Tap the ${count} that were lit.`}</p>
+      <div className="bt-board" ref={board} style={{ '--n': size } as React.CSSProperties} role="group" aria-label={`${size} by ${size} board`}>
         {Array.from({ length: size * size }, (_, i) => (
           <button
             key={i}
             type="button"
             onClick={() => tap(i)}
+            aria-pressed={found.includes(i)}
             aria-label={`Row ${Math.floor(i / size) + 1}, column ${(i % size) + 1}${showing && lit.has(i) ? ', lit' : ''}`}
             data-state={(showing || over) && lit.has(i) ? 'lit' : found.includes(i) ? 'lit' : miss === i ? 'miss' : undefined}
-          />
+          >{size === 3 && <kbd aria-hidden>{i + 1}</kbd>}</button>
         ))}
       </div>
     </>
@@ -88,19 +108,21 @@ export function SequenceRecall({ level, mark }: RoundProps) {
     if (done + 1 === order.length) mark(true);
   };
 
+  const board = useBoard(3, tap);
   return (
     <>
-      <p className="bt-ask">{showing ? 'Watch the order.' : `Now you. ${done} of ${order.length}.`}</p>
-      <div className="bt-board bt-board-round" style={{ '--n': 3 } as React.CSSProperties} role="group" aria-label="Nine dots">
+      <p className="bt-ask" aria-live="polite">{showing ? 'Watch the order.' : `Now you. ${done} of ${order.length}.`}
+        {showing && step >= 0 && <span className="sr-only">Dot {order[step] + 1}</span>}
+      </p>
+      <div className="bt-board bt-board-round" ref={board} style={{ '--n': 3 } as React.CSSProperties} role="group" aria-label="Nine dots">
         {Array.from({ length: 9 }, (_, i) => (
           <button
             key={i}
             type="button"
             onClick={() => tap(i)}
             aria-label={`Dot ${i + 1}`}
-            // The gap before each step lets the same rhythm read as separate lights.
             data-state={showing && order[step] === i ? 'lit' : flash?.at === i ? (flash.ok ? 'lit' : 'miss') : undefined}
-          />
+          ><kbd aria-hidden>{i + 1}</kbd></button>
         ))}
       </div>
     </>

@@ -113,11 +113,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       const result = await firebaseAuthService.updateProfile(userData);
       if (result.success) {
-        // Refresh user profile
-        const profileResult = await firebaseAuthService.getCurrentUser();
-        if (profileResult.success) {
-          setUserProfile(profileResult.user!);
-        }
+        setUserProfile(profile => profile && profile.uid === currentUser?.uid ? { ...profile, ...userData } : profile);
       }
       return result;
     } finally {
@@ -127,7 +123,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const value: AuthContextType = {
     currentUser,
-    userProfile,
+    userProfile: userProfile?.uid === currentUser?.uid ? userProfile : null,
     loading,
     isAuthenticated: !!currentUser,
     login,
@@ -176,4 +172,4 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   return isAuthenticated ? <>{children}</> : <>{fallback}</>;
 };
 
-export default AuthContext; 
+export default AuthContext;

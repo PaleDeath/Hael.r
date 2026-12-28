@@ -1,0 +1,49 @@
+.pg .pg-main:has(> .ah) { padding-top: clamp(7.5rem, 14svh, 11rem); }
+.ah h1 span, .ah-arrows button:hover, .ah-legend label { color: var(--copper); }
+.ah .hp-part { margin-bottom: 1rem; }
+.ah .pg-title { font-size: clamp(2.7rem, 5.35vw, 5.65rem); font-weight: 215; }
+.ah-date, .ah-arrows, .ah-legend, .ah-legend label { display: flex; align-items: center; }
+.ah-date, .ah-legend { justify-content: space-between; gap: 0.5rem; }
+.ah-date {
+  border-top: 1px solid var(--line);
+  padding-block: 1.2rem;
+  margin-top: clamp(1.7rem, 4svh, 3rem);
+}
+.ah-date time { font-size: clamp(1.25rem, 2.15vw, 2rem); font-weight: 330; letter-spacing: -0.035em; }
+.ah-date p, .ah-legend { color: var(--soft); font-size: 0.88rem; }
+.ah-date p { margin-top: 0.3rem; }
+.ah-arrows { gap: 0.4rem; }
+.ah-arrows button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; }
+.ah-arrows button:disabled { opacity: 0.36; }
+.ah-arrows svg { stroke-width: 1.4; width: 21px; }
+.ah-chart { display: flex; font-size: 0.9rem; }
+.ah-chart > div { flex: 0 0 4.5rem; color: var(--soft); }
+.ah-chart button { flex: 1; min-width: 0; max-width: 6rem; position: relative; }
+.ah-chart span { display: flex; align-items: center; height: clamp(2rem, 4.6svh, 3.25rem); }
+.ah-chart button span { justify-content: center; position: relative; }
+.ah-chart button span::before, .ah-chart button[aria-pressed=true]::before {
+  content: ''; position: absolute; inset-inline: 0; height: 1px; background: var(--line);
+}
+.ah-chart button[aria-pressed=true]::before { inset: 0 auto 3rem 50%; width: 1px; height: auto; background: var(--copper); }
+.ah-chart i { width: min(78%, 28px); aspect-ratio: 1; border-radius: 50%; background: var(--ink); opacity: 0.36; transition: opacity 0.3s; }
+.ah-chart small { display: block; padding-top: 0.75rem; color: var(--soft); text-align: center; font-size: 0.76rem; line-height: 1.25; }
+.ah-chart button:is(:hover, :focus-visible, [aria-pressed=true]) i { background: var(--copper); opacity: 1; }
+.ah-chart button[aria-pressed=true] small { color: var(--copper); font-weight: 600; }
+.ah-legend { margin-block: 0.75rem 2rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+.ah-legend label { position: relative; flex-shrink: 0; gap: 0.4rem; height: 44px; font-weight: 450; }
+.ah-legend select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.ah-legend label:focus-within { outline: 2px solid var(--copper); outline-offset: 2px; }
+.ah-warning, .ah > [role=status]:not(:empty) { margin-top: 1rem; }
+.ah-read .pg-h2 { font-size: clamp(1.3rem, 1.8vw, 1.7rem); }
+@media (max-width: 899px) {
+  .pg[data-art=short] .pg-main:has(> .ah) { padding-top: max(32svh, 155px); }
+  .ah .pg-title { font-size: clamp(2.4rem, 11.6vw, 4.6rem); }
+  .ah-date { margin-top: 1.4rem; padding-block: 1rem; }
+  .ah-chart > div { flex-basis: 3.8rem; }
+  .ah-legend, .ah-chart, .ah-date p { font-size: 0.82rem; }
+  .ah-chart small { font-size: 0.7rem; }
+  .ah-arrows { gap: 0.1rem; }
+  .ah-arrows button { border: none; }
+  .ah-legend { margin-bottom: 1.5rem; }
+  .site-nav:has(+ .pg .ah) .site-menu { position: absolute; }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Check, X } from 'lucide-react';
 
 export interface MarkOptions {
   /** Milliseconds it took, for games about speed */
@@ -50,10 +51,10 @@ export function draw<T>(store: Record<string, unknown>, key: string, pool: reado
 }
 
 /** Keys that answer, for as long as the component is on screen. */
-export function useKeys(onKey: (key: string) => void) {
+export function useKeys(onKey: (key: string, event: KeyboardEvent) => void) {
   useEffect(() => {
     const listen = (e: KeyboardEvent) => {
-      if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) onKey(e.key);
+      if (!e.defaultPrevented && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) onKey(e.key, e);
     };
     window.addEventListener('keydown', listen);
     return () => window.removeEventListener('keydown', listen);
@@ -91,11 +92,14 @@ export function Choices<T extends string | number>({ options, answer, onPick, sh
           key={o}
           type="button"
           onClick={() => choose(o)}
-          aria-label={label?.(o)}
+          aria-disabled={picked !== null}
+          aria-label={(label?.(o) ?? String(o)) + (picked === null ? '' : o === answer ? ', correct answer' : o === picked ? ', incorrect' : '')}
           data-state={picked === null ? undefined : o === answer ? 'right' : o === picked ? 'wrong' : 'rest'}
         >
-          {!bare && <kbd aria-hidden>{i + 1}</kbd>}
+          {!bare && <kbd aria-hidden>{keys?.[i] === 'ArrowLeft' ? '←' : keys?.[i] === 'ArrowRight' ? '→' : i + 1}</kbd>}
           <span>{show ? show(o) : o}</span>
+          {picked !== null && o === answer && <Check className="bt-answer" size={20} aria-hidden />}
+          {picked === o && o !== answer && <X className="bt-answer" size={19} aria-hidden />}
         </button>
       ))}
     </div>

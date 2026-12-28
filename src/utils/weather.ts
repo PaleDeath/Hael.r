@@ -4,7 +4,7 @@ export const WEATHER = [
   { word: 'Heavy', score: 3, figure: 'heavy' },
   { word: 'Grey', score: 5, figure: 'grey' },
   { word: 'Clearing', score: 7, figure: 'clearing' },
-  { word: 'Clear', score: 9, figure: 'clear' },
+  { word: 'Clear', score: 9, figure: 'clearSky' },
 ] as const;
 
 /** Index of the word closest to a saved 1-10 score. */
